@@ -3,6 +3,7 @@ export default defineAppConfig({
     'pages/index/index',
     'pages/tools/index',
     'pages/learn/index',
+    'pages/english/index',
     'pages/profile/index',
     'pages/calc/index'
   ],

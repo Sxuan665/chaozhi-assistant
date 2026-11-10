@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { View, Text } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
 import { ChevronLeft } from 'lucide-react-taro'
@@ -19,6 +19,15 @@ const CalcPage = () => {
   const id = String(router.params.id || '')
   const def = getCalculator(id)
   const [values, setValues] = useState<Record<string, string>>({})
+
+  // 记录使用次数
+  useEffect(() => {
+    if (id) {
+      const key = `usage_${id}`
+      const count = Taro.getStorageSync(key) || 0
+      Taro.setStorageSync(key, count + 1)
+    }
+  }, [id])
 
   const categoryName = useMemo(() => {
     if (!def) return ''
