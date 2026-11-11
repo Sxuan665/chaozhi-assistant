@@ -1,0 +1,374 @@
+import { View, Text, ScrollView } from '@tarojs/components'
+import * as React from 'react'
+import Taro from '@tarojs/taro'
+
+import { GrowthChart } from '@/components/growth-chart'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import {
+  GROWTH_CURVE_STANDARDS,
+  GROWTH_METRICS,
+  type GrowthMetric,
+  type GrowthRecord,
+  estimateFetalWeight,
+  getGrowthCurve,
+  percentileOf,
+  zScoreOf,
+} from '@/data/growth-curves'
+
+const STORAGE_KEY = 'super_uz_growth_records'
+
+type DisplayMode = 'percentile' | 'zscore'
+
+interface MetricValues {
+  bpd: string
+  hc: string
+  ac: string
+  fl: string
+  efw: string
+}
+
+const EMPTY_VALUES: MetricValues = { bpd: '', hc: '', ac: '', fl: '', efw: '' }
+
+function toNumber(raw: string): number {
+  const n = parseFloat(raw)
+  return Number.isNaN(n) ? 0 : n
+}
+
+export function GrowthCalc() {
+  const [curveKey, setCurveKey] = React.useState('nichd')
+  const [display, setDisplay] = React.useState<DisplayMode>('percentile')
+  const [weeks, setWeeks] = React.useState('')
+  const [days, setDays] = React.useState('')
+  const [values, setValues] = React.useState<MetricValues>(EMPTY_VALUES)
+  const [records, setRecords] = React.useState<GrowthRecord[]>([])
+  const [chartMetric, setChartMetric] = React.useState<GrowthMetric>('bpd')
+  const [chartCurveKey, setChartCurveKey] = React.useState('nichd')
+  const [pickerOpen, setPickerOpen] = React.useState(false)
+  const [hint, setHint] = React.useState('')
+
+  const curve = getGrowthCurve(curveKey)
+  const chartCurve = getGrowthCurve(chartCurveKey)
+
+  React.useEffect(() => {
+    try {
+      const raw = Taro.getStorageSync(STORAGE_KEY)
+      if (raw) setRecords(JSON.parse(raw) as GrowthRecord[])
+    } catch (e) {
+      console.error('[GrowthCalc] 读取生长记录失败', e)
+    }
+  }, [])
+
+  const ga = toNumber(weeks) * 7 + toNumber(days)
+
+  // 填写腹围与股骨长后自动估算胎儿体重
+  React.useEffect(() => {
+    if (values.efw) return
+    const bpd = toNumber(values.bpd)
+    const hc = toNumber(values.hc)
+    const ac = toNumber(values.ac)
+    const fl = toNumber(values.fl)
+    const efw = estimateFetalWeight({ bpd, hc, ac, fl })
+    if (efw) {
+      setValues((prev) => ({ ...prev, efw: String(efw) }))
+    }
+  }, [values.bpd, values.hc, values.ac, values.fl, values.efw])
+
+  const setValue = (key: GrowthMetric, raw: string) => {
+    setValues((prev) => ({ ...prev, [key]: raw }))
+  }
+
+  const persist = (list: GrowthRecord[]) => {
+    setRecords(list)
+    try {
+      Taro.setStorageSync(STORAGE_KEY, JSON.stringify(list))
+    } catch (e) {
+      console.error('[GrowthCalc] 保存生长记录失败', e)
+    }
+  }
+
+  const showHint = (message: string) => {
+    setHint(message)
+    setTimeout(() => setHint(''), 2000)
+  }
+
+  const handleRecord = () => {
+    if (!ga) {
+      showHint('请先填写孕周')
+      return
+    }
+    const record: GrowthRecord = {
+      id: `${Date.now()}`,
+      ga,
+      bpd: toNumber(values.bpd) || undefined,
+      hc: toNumber(values.hc) || undefined,
+      ac: toNumber(values.ac) || undefined,
+      fl: toNumber(values.fl) || undefined,
+      efw: toNumber(values.efw) || undefined,
+    }
+    persist([...records, record])
+    showHint('已记录，可在下方曲线中查看')
+  }
+
+  const handleDelete = (index: number) => {
+    persist(records.filter((_, i) => i !== index))
+  }
+
+  const renderResult = (metric: GrowthMetric) => {
+    const value = toNumber(values[metric])
+    if (!ga || !value) return '--'
+    const z = zScoreOf(curve, metric, ga, value)
+    if (display === 'zscore') return `z ${z.toFixed(2)}`
+    return `${percentileOf(curve, metric, ga, value).toFixed(1)}%`
+  }
+
+  const columnWidth = 'w-16'
+  const cellText = 'text-xs text-gray-700 py-2 px-1'
+
+  return (
+    <View className="flex flex-col gap-4">
+      {/* 曲线标准选择 */}
+      <View className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+        <View className="flex flex-row items-center justify-between">
+          <View className="flex-row items-center flex-1">
+            <Text className="text-xs text-amber-700 shrink-0">曲线标准：</Text>
+            <Text className="text-sm font-semibold text-amber-800 ml-1">
+              {curve.name}（{curve.desc}）
+            </Text>
+          </View>
+          <Text
+            className="text-xs text-red-600 shrink-0 ml-2"
+            onClick={() => setPickerOpen((prev) => !prev)}
+          >
+            点击切换
+          </Text>
+        </View>
+        {pickerOpen && (
+          <View className="mt-2 flex flex-col gap-1">
+            {GROWTH_CURVE_STANDARDS.map((item) => (
+              <View
+                key={item.key}
+                className="flex flex-row items-center justify-between bg-white rounded px-2 py-2"
+                onClick={() => {
+                  setCurveKey(item.key)
+                  setPickerOpen(false)
+                }}
+              >
+                <Text className="text-xs text-gray-800">{item.name}</Text>
+                <Text className="text-xs text-gray-400">{item.desc}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </View>
+
+      {/* 输入区 */}
+      <Card className="p-4">
+        {/* 孕周 */}
+        <View className="flex flex-row items-center mb-3">
+          <Text className="text-sm text-gray-700 w-28 shrink-0">孕周</Text>
+          <View className="w-16">
+            <Input
+              type="number"
+              value={weeks}
+              placeholder="周"
+              onInput={(e) => setWeeks(e.detail.value)}
+            />
+          </View>
+          <Text className="text-xs text-gray-400 ml-2">周</Text>
+          <View className="w-16 ml-3">
+            <Input
+              type="number"
+              value={days}
+              placeholder="天"
+              onInput={(e) => setDays(e.detail.value)}
+            />
+          </View>
+          <Text className="text-xs text-gray-400 ml-2">天</Text>
+        </View>
+
+        {/* 百分位 / Z-Score 切换 */}
+        <ToggleGroup
+          type="single"
+          value={display}
+          onValueChange={(v) => {
+            if (v) setDisplay(v as DisplayMode)
+          }}
+          className="flex flex-row gap-2 mb-4"
+        >
+          <ToggleGroupItem
+            value="percentile"
+            className={
+              display === 'percentile'
+                ? 'bg-teal-600 text-white border border-teal-600'
+                : 'bg-white text-gray-600 border border-gray-200'
+            }
+          >
+            百分位
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="zscore"
+            className={
+              display === 'zscore'
+                ? 'bg-teal-600 text-white border border-teal-600'
+                : 'bg-white text-gray-600 border border-gray-200'
+            }
+          >
+            Z-Score
+          </ToggleGroupItem>
+        </ToggleGroup>
+
+        {/* 测量值 */}
+        <View className="flex flex-col gap-3">
+          {GROWTH_METRICS.map((metric) => (
+            <View key={metric.key} className="flex flex-row items-center">
+              <Text className="text-sm text-gray-700 w-28 shrink-0">{metric.name}</Text>
+              <View className="flex-1">
+                <Input
+                  type="digit"
+                  value={values[metric.key]}
+                  placeholder="--"
+                  onInput={(e) => setValue(metric.key, e.detail.value)}
+                />
+              </View>
+              <Text className="text-xs text-gray-400 w-8 ml-1 shrink-0">{metric.unit}</Text>
+              <View className="w-20 ml-2 shrink-0 bg-teal-50 rounded-md py-2 px-1">
+                <Text className="block text-xs text-teal-700 text-center">
+                  {renderResult(metric.key)}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <Button className="w-full mt-4" onClick={handleRecord}>
+          记录数据查看曲线
+        </Button>
+        {hint ? (
+          <Text className="block text-xs text-teal-600 text-center mt-2">{hint}</Text>
+        ) : null}
+      </Card>
+
+      {/* 记录表格 */}
+      <Card className="p-4">
+        <Text className="block text-sm font-semibold text-gray-700 mb-2">测量记录</Text>
+        <ScrollView scrollX className="w-full">
+          <View className="flex flex-row">
+            <Text className={`${columnWidth} ${cellText} text-gray-500 border-b border-gray-100`}>
+              孕周
+            </Text>
+            {GROWTH_METRICS.map((metric) => (
+              <Text
+                key={metric.key}
+                className={`${columnWidth} ${cellText} text-gray-500 border-b border-gray-100`}
+              >
+                {metric.short}
+              </Text>
+            ))}
+            <Text className="w-16 text-xs text-gray-500 py-2 px-1 border-b border-gray-100">
+              操作
+            </Text>
+          </View>
+          {records.length === 0 ? (
+            <Text className="block text-xs text-gray-400 py-3">暂无记录，点击上方按钮记录</Text>
+          ) : (
+            records.map((record, index) => (
+              <View key={record.id} className="flex flex-row">
+                <Text className={`${columnWidth} ${cellText} border-b border-gray-100`}>
+                  {record.ga.toFixed(1)}
+                </Text>
+                {GROWTH_METRICS.map((metric) => (
+                  <Text
+                    key={metric.key}
+                    className={`${columnWidth} ${cellText} border-b border-gray-100`}
+                  >
+                    {record[metric.key] ?? '--'}
+                  </Text>
+                ))}
+                <Text
+                  className="w-16 text-xs text-red-500 py-2 px-1 border-b border-gray-100"
+                  onClick={() => handleDelete(index)}
+                >
+                  删除
+                </Text>
+              </View>
+            ))
+          )}
+        </ScrollView>
+      </Card>
+
+      {/* 生长曲线 */}
+      <Card className="p-4">
+        <View className="flex flex-row items-center justify-between mb-2">
+          <Text className="text-sm font-semibold text-gray-700">生长曲线</Text>
+          <Text className="text-xs text-gray-400">
+            {chartCurve.name} · {chartCurve.desc}
+          </Text>
+        </View>
+
+        <ScrollView scrollX className="w-full mb-2">
+          <View className="flex flex-row gap-2">
+            {GROWTH_METRICS.map((metric) => (
+              <View
+                key={metric.key}
+                className={
+                  chartMetric === metric.key
+                    ? 'bg-teal-600 rounded-md px-3 py-1'
+                    : 'bg-gray-100 rounded-md px-3 py-1'
+                }
+                onClick={() => setChartMetric(metric.key)}
+              >
+                <Text
+                  className={
+                    chartMetric === metric.key
+                      ? 'text-xs text-white'
+                      : 'text-xs text-gray-600'
+                  }
+                >
+                  {metric.short}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+
+        <ScrollView scrollX className="w-full mb-3">
+          <View className="flex flex-row gap-2">
+            {GROWTH_CURVE_STANDARDS.map((item) => (
+              <View
+                key={item.key}
+                className={
+                  chartCurveKey === item.key
+                    ? 'bg-teal-50 border border-teal-600 rounded-md px-3 py-1'
+                    : 'bg-white border border-gray-200 rounded-md px-3 py-1'
+                }
+                onClick={() => setChartCurveKey(item.key)}
+              >
+                <Text
+                  className={
+                    chartCurveKey === item.key
+                      ? 'text-xs text-teal-700'
+                      : 'text-xs text-gray-500'
+                  }
+                >
+                  {item.name}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+
+        <GrowthChart
+          curve={chartCurve}
+          metric={chartMetric}
+          records={records}
+          unit={
+            GROWTH_METRICS.find((m) => m.key === chartMetric)?.unit || ''
+          }
+        />
+      </Card>
+    </View>
+  )
+}

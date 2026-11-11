@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { getSubCalcConfig, GROWTH_CURVE_STANDARDS } from '@/data/subcalc-modes'
+import { GrowthCalc } from '@/components/growth-calc'
+import { getSubCalcConfig } from '@/data/subcalc-modes'
+import { GROWTH_CURVE_STANDARDS } from '@/data/growth-curves'
 import './index.css'
 
 const SubCalcPage = () => {
@@ -20,7 +22,8 @@ const SubCalcPage = () => {
   const [activeMode, setActiveMode] = useState<string>(config?.modes[0]?.key || '')
   const [values, setValues] = useState<Record<string, string | number>>({})
   const [results, setResults] = useState<Array<{ label: string; value: string; unit: string }>>([])
-  const [selectedCurve, setSelectedCurve] = useState<string>('hadlock')
+
+  const isGrowthPage = subCategoryKey === 'ob_growth'
 
   if (!config) {
     return (
@@ -31,7 +34,6 @@ const SubCalcPage = () => {
   }
 
   const currentMode = config.modes.find((m) => m.key === activeMode) || config.modes[0]
-  const currentCurve = GROWTH_CURVE_STANDARDS.find((c) => c.key === selectedCurve) || GROWTH_CURVE_STANDARDS[3]
 
   const handleInputChange = (key: string, value: string | number) => {
     setValues((prev) => ({ ...prev, [key]: value }))
@@ -81,29 +83,11 @@ const SubCalcPage = () => {
           </View>
         </View>
 
-        {/* 生长曲线标准选择（仅胎儿生长页面显示） */}
-        {subCategoryKey === 'ob_growth' && (
-          <Card className="p-3 mb-4">
-            <Text className="block text-sm font-medium text-gray-700 mb-2">生长曲线标准</Text>
-            <ScrollView scrollX>
-              <View className="flex flex-row gap-2 w-max">
-                {GROWTH_CURVE_STANDARDS.map((curve) => (
-                  <Button
-                    key={curve.key}
-                    variant={selectedCurve === curve.key ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setSelectedCurve(curve.key)}
-                    className={`whitespace-nowrap ${selectedCurve === curve.key ? 'bg-teal-600 hover:bg-teal-700' : ''}`}
-                  >
-                    {curve.name}
-                  </Button>
-                ))}
-              </View>
-            </ScrollView>
-            <Text className="block text-xs text-gray-500 mt-2">{currentCurve.desc}</Text>
-          </Card>
-        )}
-
+        {/* 胎儿生长评估：专用布局（含曲线标准切换、百分位与生长曲线图） */}
+        {isGrowthPage ? (
+          <GrowthCalc />
+        ) : (
+          <>
         {/* Tabs 切换计算模式 */}
         <Tabs value={activeMode} onValueChange={setActiveMode}>
           <ScrollView scrollX className="mb-4">
@@ -200,9 +184,11 @@ const SubCalcPage = () => {
             </TabsContent>
           ))}
         </Tabs>
+          </>
+        )}
 
         {/* 参考文献（仅胎儿生长页面显示） */}
-        {subCategoryKey === 'ob_growth' && (
+        {isGrowthPage && (
           <Card className="p-4 mt-4">
             <Text className="block text-sm font-semibold text-gray-700 mb-3">参考文献</Text>
             <View className="flex flex-col gap-3">
