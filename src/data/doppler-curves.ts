@@ -41,18 +41,9 @@ export const DOPPLER_METRICS: DopplerMetricDef[] = [
     name: '脐动脉搏动指数',
     shortName: 'UA-PI',
     unit: '',
-    desc: '由收缩期峰值流速（PSV）与舒张末期流速（EDV）计算，反映胎盘-脐动脉下游阻力，正常妊娠随孕周增加而下降',
-    params: [
-      { key: 'psv', label: '收缩期峰值流速', unit: 'cm/s' },
-      { key: 'edv', label: '舒张末期流速', unit: 'cm/s' }
-    ],
-    compute: (v) => {
-      if (v.psv > 0 && v.edv >= 0 && v.psv + 2 * v.edv > 0) {
-        // Pourcelot：PI =（PSV − EDV）/ 时间平均流速 ≈ 3(PSV − EDV)/(PSV + 2×EDV)
-        return (3 * (v.psv - v.edv)) / (v.psv + 2 * v.edv)
-      }
-      return null
-    },
+    desc: '脐动脉搏动指数（Pulsatility Index，PI），反映胎盘-脐动脉下游阻力，正常妊娠随孕周增加而下降',
+    params: [{ key: 'pi', label: '脐动脉搏动指数', unit: '' }],
+    compute: (v) => (v.pi > 0 ? v.pi : null),
     curve: [
       { ga: 20, p5: 0.82, p50: 1.12, p95: 1.55 },
       { ga: 24, p5: 0.78, p50: 1.05, p95: 1.45 },
@@ -74,12 +65,9 @@ export const DOPPLER_METRICS: DopplerMetricDef[] = [
     name: '脐动脉收缩期/舒张末期比值',
     shortName: 'UA-S/D',
     unit: '',
-    desc: '收缩期峰值流速（PSV）与舒张末期流速（EDV）之比，反映脐血管下游阻力，正常妊娠随孕周增加而下降',
-    params: [
-      { key: 'psv', label: '收缩期峰值流速', unit: 'cm/s' },
-      { key: 'edv', label: '舒张末期流速', unit: 'cm/s' }
-    ],
-    compute: (v) => (v.psv > 0 && v.edv > 0 ? v.psv / v.edv : null),
+    desc: '脐动脉收缩期峰值流速与舒张末期流速之比（S/D），反映脐血管下游阻力，正常妊娠随孕周增加而下降',
+    params: [{ key: 'sd', label: '脐动脉 S/D 比值', unit: '' }],
+    compute: (v) => (v.sd > 0 ? v.sd : null),
     curve: [
       { ga: 20, p5: 2.3, p50: 2.95, p95: 4.0 },
       { ga: 24, p5: 2.15, p50: 2.7, p95: 3.65 },
@@ -102,12 +90,9 @@ export const DOPPLER_METRICS: DopplerMetricDef[] = [
     name: '脐动脉阻力指数',
     shortName: 'UA-RI',
     unit: '',
-    desc: '（PSV − EDV）/ PSV，由收缩期峰值流速（PSV）与舒张末期流速（EDV）计算，反映胎盘-脐动脉下游阻力',
-    params: [
-      { key: 'psv', label: '收缩期峰值流速', unit: 'cm/s' },
-      { key: 'edv', label: '舒张末期流速', unit: 'cm/s' }
-    ],
-    compute: (v) => (v.psv > 0 && v.edv >= 0 ? (v.psv - v.edv) / v.psv : null),
+    desc: '脐动脉阻力指数（Resistance Index，RI），反映胎盘-脐动脉下游阻力，正常妊娠随孕周增加而下降',
+    params: [{ key: 'ri', label: '脐动脉阻力指数', unit: '' }],
+    compute: (v) => (v.ri > 0 ? v.ri : null),
     curve: [
       { ga: 20, p5: 0.55, p50: 0.66, p95: 0.78 },
       { ga: 24, p5: 0.54, p50: 0.64, p95: 0.76 },
@@ -122,33 +107,6 @@ export const DOPPLER_METRICS: DopplerMetricDef[] = [
       if (p >= 95) return { level: 'alert', text: '高于 95 百分位，提示胎盘下游阻力增高，需结合胎儿生长与羊水量评估' }
       if (p >= 90) return { level: 'warn', text: '接近 95 百分位，建议复查动态观察' }
       if (p <= 5) return { level: 'warn', text: '低于 5 百分位，提示高血流量状态，常见于脐动脉部分梗阻' }
-      return { level: 'normal', text: '在正常范围内' }
-    }
-  },
-  {
-    key: 'ua_psv',
-    name: '脐动脉收缩期峰值流速',
-    shortName: 'UA-PSV',
-    unit: 'cm/s',
-    desc: '脐动脉收缩期最大血流速度，随孕周递增，低于 5 百分位提示胎盘阻力增高；舒张末期流速（EDV）用于同步换算阻力指数',
-    params: [
-      { key: 'psv', label: '收缩期峰值流速', unit: 'cm/s' },
-      { key: 'edv', label: '舒张末期流速', unit: 'cm/s' }
-    ],
-    compute: (v) => (v.psv > 0 ? v.psv : null),
-    curve: [
-      { ga: 20, p5: 55, p50: 78, p95: 110 },
-      { ga: 24, p5: 66, p50: 95, p95: 135 },
-      { ga: 28, p5: 78, p50: 112, p95: 158 },
-      { ga: 32, p5: 89, p50: 128, p95: 180 },
-      { ga: 36, p5: 98, p50: 140, p95: 197 },
-      { ga: 40, p5: 105, p50: 150, p95: 211 }
-    ],
-    reference:
-      'Gordijn SJ, et al. Practice guidelines for the use of Doppler ultrasonography in obstetrics. Ultrasound Obstet Gynecol, 2003, 22(2): 89-97.',
-    judge: (p) => {
-      if (p <= 5) return { level: 'alert', text: '低于 5 百分位，提示胎盘阻力增高，建议联合脐动脉 PI 评估' }
-      if (p <= 10) return { level: 'warn', text: '接近 5 百分位，建议复查动态观察' }
       return { level: 'normal', text: '在正常范围内' }
     }
   },

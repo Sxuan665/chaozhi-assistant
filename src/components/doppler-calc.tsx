@@ -30,12 +30,6 @@ const JUDGE_STYLE = {
   alert: { box: 'bg-red-50', text: 'text-red-700', label: '异常' }
 } as const
 
-/** 脐动脉系列指标共用同一组测量输入（收缩期峰值流速 / 舒张末期流速） */
-const UA_METRIC_KEYS = DOPPLER_METRICS.filter((m) => m.key.startsWith('ua_')).map((m) => m.key)
-
-/** 由脐动脉测量值换算出的阻力指数 */
-const UA_DERIVED_KEYS = ['ua_pi', 'ua_sd', 'ua_ri']
-
 export function DopplerCalc() {
   const [weeks, setWeeks] = React.useState('')
   const [days, setDays] = React.useState('')
@@ -51,16 +45,10 @@ export function DopplerCalc() {
   }, [weeks, days])
 
   const setInput = (metric: string, param: string, value: string) => {
-    setInputs((prev) => {
-      const next = { ...prev, [metric]: { ...(prev[metric] || {}), [param]: value } }
-      // 脐动脉各指标共用一组测量值，切换指标时无需重复录入
-      if (metric.startsWith('ua_')) {
-        UA_METRIC_KEYS.forEach((k) => {
-          next[k] = { ...(next[k] || {}), [param]: value }
-        })
-      }
-      return next
-    })
+    setInputs((prev) => ({
+      ...prev,
+      [metric]: { ...(prev[metric] || {}), [param]: value }
+    }))
   }
 
   /** 计算所有指标的结果 */
@@ -80,31 +68,6 @@ export function DopplerCalc() {
 
   const current = DOPPLER_METRICS.find((m) => m.key === metricKey) || DOPPLER_METRICS[0]
   const currentResult = results[current.key]
-
-  /** 脐动脉系列：由同一组测量值换算出的其他阻力指数 */
-  const uaDerived = React.useMemo(() => {
-    const out: { key: string; shortName: string; value: number; percentile: number }[] = []
-    if (!current.key.startsWith('ua_')) return out
-    UA_DERIVED_KEYS.forEach((k) => {
-      if (k === current.key) return
-      const metric = DOPPLER_METRICS.find((m) => m.key === k)
-      const result = metric ? results[metric.key] : null
-      if (metric && result) {
-        out.push({
-          key: metric.key,
-          shortName: metric.shortName,
-          value: result.value,
-          percentile: result.percentile
-        })
-      }
-    })
-    return out
-  }, [current.key, results])
-
-  /** 脐动脉收缩期峰值流速未填舒张末期流速时，给出换算提示 */
-  const showUaHint =
-    current.key === 'ua_psv' &&
-    !(Number((inputs.ua_psv || {}).edv) > 0)
 
   /** 当前指标曲线 */
   const currentLines: ChartLine[] = [
@@ -252,35 +215,6 @@ export function DopplerCalc() {
                 {JUDGE_STYLE[currentResult.judge.level].label}：{currentResult.judge.text}
               </Text>
             </View>
-
-            {uaDerived.length > 0 ? (
-              <View className="bg-teal-50 rounded-lg p-3 mt-2">
-                <Text className="block text-xs font-medium text-teal-800 mb-2">
-                  脐动脉阻力衍生指数（由 PSV / EDV 自动换算）
-                </Text>
-                <View className="flex flex-row">
-                  {uaDerived.map((item) => (
-                    <View key={item.key} className="flex flex-col flex-1 items-center">
-                      <Text className="block text-xs text-gray-500">{item.shortName}</Text>
-                      <Text className="block text-lg font-bold text-gray-800">
-                        {item.value.toFixed(2)}
-                      </Text>
-                      <Text className="block text-xs text-gray-500">
-                        P{item.percentile.toFixed(1)}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            ) : null}
-
-            {showUaHint ? (
-              <View className="bg-amber-50 rounded-lg p-3 mt-2">
-                <Text className="block text-xs text-amber-700">
-                  补充舒张末期流速（EDV）后，可自动换算脐动脉搏动指数（PI）、阻力指数（RI）与 S/D 比值
-                </Text>
-              </View>
-            ) : null}
           </View>
         ) : (
           <View className="bg-gray-50 rounded-lg p-4">
