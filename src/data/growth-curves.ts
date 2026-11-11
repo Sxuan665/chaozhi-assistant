@@ -20,6 +20,7 @@ export interface GrowthMedianPoint {
 export interface GrowthCurveStandard {
   key: string
   name: string
+  shortName: string
   desc: string
   reference: string
   /** 各孕周中位数值 */
@@ -117,6 +118,7 @@ export const GROWTH_CURVE_STANDARDS: GrowthCurveStandard[] = [
   {
     key: 'nichd',
     name: 'NICHD 亚裔人群',
+    shortName: 'NICHD',
     desc: 'FGR 共识推荐',
     reference:
       'Buck Louis GM, et al. Fetal growth standards: the NICHD fetal growth study approach in context of INTERGROWTH-21st and the World Health Organization multicentre growth reference. BJOG. 2018;125(2):141-148.',
@@ -126,6 +128,7 @@ export const GROWTH_CURVE_STANDARDS: GrowthCurveStandard[] = [
   {
     key: 'china_semi',
     name: '中国半定制',
+    shortName: '中国半定制',
     desc: 'FGR 公式推荐',
     reference:
       'Li G, et al. A semi-customized fetal growth standard for Chinese population. J Matern Fetal Neonatal Med. 2020;33(15):2589-2596.',
@@ -135,6 +138,7 @@ export const GROWTH_CURVE_STANDARDS: GrowthCurveStandard[] = [
   {
     key: 'hk',
     name: '香港',
+    shortName: '香港',
     desc: 'FGR 共识推荐南方人使用',
     reference:
       'Lao TT, et al. Fetal growth reference curves for Hong Kong Chinese population. Hong Kong Med J. 2012;18(3):198-204.',
@@ -144,6 +148,7 @@ export const GROWTH_CURVE_STANDARDS: GrowthCurveStandard[] = [
   {
     key: 'hadlock',
     name: 'Hadlock',
+    shortName: 'Hadlock',
     desc: '经典公式（1985）',
     reference:
       'Hadlock FP, et al. Estimation of fetal weight with the use of head, body, and femur measurements--a prospective study. Am J Obstet Gynecol. 1985;151(3):333-337.',
@@ -153,6 +158,7 @@ export const GROWTH_CURVE_STANDARDS: GrowthCurveStandard[] = [
   {
     key: 'intergrowth',
     name: 'Intergrowth-21st',
+    shortName: 'IG-21st',
     desc: '国际胎儿生长标准',
     reference:
       'Papageorghiou AT, et al. International standards for fetal growth based on serial ultrasound measurements: the Fetal Growth Longitudinal Study of the INTERGROWTH-21st Project. Lancet. 2014;384(9946):869-879.',

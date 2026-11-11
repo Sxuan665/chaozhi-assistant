@@ -297,15 +297,15 @@ export function GrowthCalc() {
           </Text>
         </View>
 
-        <ScrollView scrollX className="w-full mb-2">
-          <View className="flex flex-row gap-2">
+        <ScrollView scrollX className="w-full mb-2" enhanced showScrollbar={false}>
+          <View className="flex flex-row gap-2 whitespace-nowrap">
             {GROWTH_METRICS.map((metric) => (
               <View
                 key={metric.key}
                 className={
                   chartMetric === metric.key
-                    ? 'bg-teal-600 rounded-md px-3 py-1'
-                    : 'bg-gray-100 rounded-md px-3 py-1'
+                    ? 'flex-shrink-0 whitespace-nowrap bg-teal-600 rounded-md px-3 py-1'
+                    : 'flex-shrink-0 whitespace-nowrap bg-gray-100 rounded-md px-3 py-1'
                 }
                 onClick={() => setChartMetric(metric.key)}
               >
@@ -323,15 +323,15 @@ export function GrowthCalc() {
           </View>
         </ScrollView>
 
-        <ScrollView scrollX className="w-full mb-3">
-          <View className="flex flex-row gap-2">
+        <ScrollView scrollX className="w-full mb-3" enhanced showScrollbar={false}>
+          <View className="flex flex-row gap-2 whitespace-nowrap">
             {GROWTH_CURVE_STANDARDS.map((item) => (
               <View
                 key={item.key}
                 className={
                   chartCurveKey === item.key
-                    ? 'bg-teal-50 border border-teal-600 rounded-md px-3 py-1'
-                    : 'bg-white border border-gray-200 rounded-md px-3 py-1'
+                    ? 'flex-shrink-0 whitespace-nowrap bg-teal-50 border border-teal-600 rounded-md px-2 py-1'
+                    : 'flex-shrink-0 whitespace-nowrap bg-white border border-gray-200 rounded-md px-2 py-1'
                 }
                 onClick={() => setChartCurveKey(item.key)}
               >
@@ -342,7 +342,7 @@ export function GrowthCalc() {
                       : 'text-xs text-gray-500'
                   }
                 >
-                  {item.name}
+                  {item.shortName}
                 </Text>
               </View>
             ))}
