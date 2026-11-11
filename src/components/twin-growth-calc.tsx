@@ -160,6 +160,22 @@ export function TwinGrowthCalc() {
     persist(records.filter((_, i) => i !== index))
   }
 
+  /** 实时百分位(Z-score)：超出 10%~90% 区间判定为异常并标红 */
+  const renderPercentile = (f: Fetus, metric: GrowthMetric) => {
+    const raw = toNumber(values[f][metric])
+    if (!ga || !(raw > 0)) {
+      return <Text className="block text-xs text-gray-300">--</Text>
+    }
+    const z = zScoreOf(TWIN_GROWTH_CURVE, metric, ga, raw)
+    const p = percentileOf(TWIN_GROWTH_CURVE, metric, ga, raw)
+    const abnormal = p < 10 || p > 90
+    return (
+      <Text className={abnormal ? 'block text-xs text-red-500' : 'block text-xs text-gray-400'}>
+        {p.toFixed(1)}%({z.toFixed(3)})
+      </Text>
+    )
+  }
+
   /** 当前胎儿对应的记录，转换为通用生长记录结构 */
   const activeRecords: GrowthRecord[] = React.useMemo(
     () =>
@@ -172,6 +188,7 @@ export function TwinGrowthCalc() {
   )
 
   const cellWidth = 'w-16'
+  const gaCellWidth = 'w-20'
   const cellText = 'text-xs text-gray-700 py-2 px-1'
 
   return (
@@ -226,49 +243,57 @@ export function TwinGrowthCalc() {
           </Button>
         </View>
 
-        {/* 双列测量输入：左列为胎儿1，右列为胎儿2 */}
+        {/* 双列测量输入：左列为胎儿1，右列为胎儿2，测量值下方实时显示百分位(Z-score) */}
         <View className="flex flex-col gap-3">
           {GROWTH_METRICS.map((metric) => (
-            <View key={metric.key} className="flex flex-row items-center">
-              <Text className="block text-sm text-gray-700 w-28 shrink-0">{metric.name}</Text>
-              <View className="flex-1">
-                <Input
-                  type="digit"
-                  value={values[1][metric.key]}
-                  placeholder="--"
-                  onInput={(e) => setValue(1, metric.key, e.detail.value)}
-                />
+            <View key={metric.key} className="flex flex-col">
+              <View className="flex flex-row items-center">
+                <Text className="block text-sm text-gray-700 w-40 shrink-0">{metric.name}</Text>
+                <View className="flex-1">
+                  <Input
+                    type="digit"
+                    value={values[1][metric.key]}
+                    placeholder="--"
+                    onInput={(e) => setValue(1, metric.key, e.detail.value)}
+                  />
+                </View>
+                <Text className="block text-xs text-gray-400 w-6 ml-1 shrink-0">{metric.unit}</Text>
+                <View className="flex-1 ml-2">
+                  <Input
+                    type="digit"
+                    value={values[2][metric.key]}
+                    placeholder="--"
+                    onInput={(e) => setValue(2, metric.key, e.detail.value)}
+                  />
+                </View>
+                <Text className="block text-xs text-gray-400 w-6 ml-1 shrink-0">{metric.unit}</Text>
               </View>
-              <Text className="block text-xs text-gray-400 w-6 ml-1 shrink-0">{metric.unit}</Text>
-              <View className="flex-1 ml-2">
-                <Input
-                  type="digit"
-                  value={values[2][metric.key]}
-                  placeholder="--"
-                  onInput={(e) => setValue(2, metric.key, e.detail.value)}
-                />
+              <View className="flex flex-row items-center mt-1">
+                <Text className="block text-xs text-gray-400 w-40 shrink-0">百分位(Z-score)：</Text>
+                <View className="flex-1">{renderPercentile(1, metric.key)}</View>
+                <View className="flex-1 ml-2">{renderPercentile(2, metric.key)}</View>
               </View>
-              <Text className="block text-xs text-gray-400 w-6 ml-1 shrink-0">{metric.unit}</Text>
             </View>
           ))}
         </View>
 
         <Button className="w-full mt-4" onClick={handleRecord}>
-          记录数据查看曲线
+          继续添加数据
         </Button>
+        <Text className="block text-xs text-blue-600 text-center mt-2">
+          继续添加记录显示生长趋势
+        </Text>
         {hint ? (
-          <Text className="block text-xs text-teal-600 text-center mt-2">{hint}</Text>
+          <Text className="block text-xs text-teal-600 text-center mt-1">{hint}</Text>
         ) : null}
       </Card>
 
       {/* 记录表格 */}
       <Card className="p-4">
-        <Text className="block text-sm font-semibold text-gray-700 mb-2">
-          测量记录（胎儿{fetus}）
-        </Text>
+        <Text className="block text-sm font-semibold text-gray-700 mb-2">测量记录</Text>
         <ScrollView scrollX className="w-full" enhanced showScrollbar={false}>
           <View className="flex flex-row">
-            <Text className={`${cellWidth} ${cellText} text-gray-500 border-b border-gray-100`}>
+            <Text className={`${gaCellWidth} ${cellText} text-gray-500 border-b border-gray-100`}>
               孕周
             </Text>
             {GROWTH_METRICS.map((metric) => (
@@ -287,33 +312,50 @@ export function TwinGrowthCalc() {
             <Text className="block text-xs text-gray-400 py-3">暂无记录，点击上方按钮记录</Text>
           ) : (
             records.map((record, index) => {
-              const source = fetus === 1 ? record.twin1 : record.twin2
+              const gaText = `${Math.floor(record.ga / 7)}+${record.ga % 7}`
               return (
-                <View key={record.id} className="flex flex-row">
-                  <Text className={`${cellWidth} ${cellText} border-b border-gray-100`}>
-                    {record.ga.toFixed(1)}
-                  </Text>
-                  {GROWTH_METRICS.map((metric) => (
-                    <Text
-                      key={metric.key}
-                      className={`${cellWidth} ${cellText} border-b border-gray-100`}
-                    >
-                      {source[metric.key] ?? '--'}
-                    </Text>
-                  ))}
-                  <Text
-                    className="w-16 text-xs text-red-500 py-2 px-1 border-b border-gray-100"
-                    onClick={() => handleDelete(index)}
-                  >
-                    删除
-                  </Text>
+                <View key={record.id} className="flex flex-col">
+                  {([1, 2] as Fetus[]).map((f) => {
+                    const source = f === 1 ? record.twin1 : record.twin2
+                    return (
+                      <View key={f} className="flex flex-row items-center">
+                        <View
+                          className={`${gaCellWidth} ${cellText} border-b border-gray-100 flex flex-row items-center`}
+                        >
+                          {f === 1 ? (
+                            <Text className="block text-xs text-gray-700 mr-1">{gaText}</Text>
+                          ) : null}
+                          <View
+                            className="w-4 h-4 rounded-full flex items-center justify-center"
+                            style={{ backgroundColor: FETUS_COLOR[f] }}
+                          >
+                            <Text className="block text-white text-xs">{f}</Text>
+                          </View>
+                        </View>
+                        {GROWTH_METRICS.map((metric) => (
+                          <Text
+                            key={metric.key}
+                            className={`${cellWidth} ${cellText} border-b border-gray-100`}
+                          >
+                            {source[metric.key] ?? '--'}
+                          </Text>
+                        ))}
+                        <Text
+                          className="w-16 text-xs text-red-500 py-2 px-1 border-b border-gray-100"
+                          onClick={() => handleDelete(index)}
+                        >
+                          {f === 1 ? '删除' : ''}
+                        </Text>
+                      </View>
+                    )
+                  })}
                 </View>
               )
             })
           )}
         </ScrollView>
         <Text className="block text-xs text-gray-400 mt-2">
-          提示：点击行尾「删除」可移除当前行数据
+          提示：点击行尾「删除」可移除该次记录；① 胎儿1 ② 胎儿2
         </Text>
       </Card>
 
