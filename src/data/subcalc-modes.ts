@@ -150,7 +150,7 @@ export const OB_GA_CONFIG: SubCalcConfig = {
         { key: 'today', label: '当前日期（可选）', unit: '', type: 'date', required: false },
       ],
       calc: lmpToEdd,
-      formula: 'Naegele 公式：EDD = LMP + 280 天',
+      formula: 'Naegele 公式：预产期（EDD）= LMP + 280 天',
       notice: '适用于月经规律（28天周期）的孕妇',
     },
     {
@@ -174,7 +174,7 @@ export const OB_GA_CONFIG: SubCalcConfig = {
         { key: 'embryoAge', label: '胚胎天数（D3=3, D5=5）', unit: '', required: true },
       ],
       calc: ivfToEdd,
-      formula: 'EDD = 移植日 + (266 - 胚胎天数)\n\n说明：D3 指第3天卵裂期胚胎（胚胎天数=3），D5 指第5天囊胚（胚胎天数=5）',
+      formula: '预产期（EDD）= 移植日 + (266 - 胚胎天数)\n\n说明：D3 指第3天卵裂期胚胎（胚胎天数=3），D5 指第5天囊胚（胚胎天数=5）',
       notice: '适用于试管婴儿（IVF）妊娠',
     },
     {
@@ -187,7 +187,7 @@ export const OB_GA_CONFIG: SubCalcConfig = {
         { key: 'days', label: '妊娠天数（天）', unit: '', required: false },
       ],
       calc: gaToDate,
-      formula: 'LMP = 检查日 - 妊娠天数；EDD = LMP + 280 天',
+      formula: 'LMP = 检查日 - 妊娠天数；预产期（EDD）= LMP + 280 天',
     },
     {
       key: 'edd_to_lmp',
@@ -197,7 +197,7 @@ export const OB_GA_CONFIG: SubCalcConfig = {
         { key: 'eddDate', label: '预产期', unit: '', type: 'date', required: true },
       ],
       calc: eddToLmp,
-      formula: 'LMP = EDD - 280 天',
+      formula: 'LMP = 预产期（EDD）- 280 天',
     },
   ],
 }

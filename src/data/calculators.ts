@@ -205,7 +205,7 @@ export const CALCULATORS: CalculatorDef[] = [
       return [
         { label: '当前孕周', value: `${weeks} 周 + ${extra} 天`, unit: '', ref: '孕期 0–42 周', flag },
         { label: '停经天数', value: fmt(days, 0), unit: '天' },
-        { label: '预产期 EDD', value: `${edd.getFullYear()}-${pad(edd.getMonth() + 1)}-${pad(edd.getDate())}`, unit: '', ref: 'LMP + 280 天' },
+        { label: '预产期（EDD）', value: `${edd.getFullYear()}-${pad(edd.getMonth() + 1)}-${pad(edd.getDate())}`, unit: '', ref: 'LMP + 280 天' },
       ]
     },
   },
