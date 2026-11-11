@@ -243,10 +243,14 @@ export function DopplerCalc() {
       </Card>
 
       {/* 各指标曲线一览 */}
-      <Card className="p-4 mb-3">
-        <Text className="block text-sm font-semibold text-gray-800 mb-1">各指标曲线</Text>
-        <Text className="block text-xs text-gray-400 mb-3">点击卡片可切换上方主图</Text>
-        <View className="flex flex-row flex-wrap">
+      <Card className="p-3 mb-3">
+        <Text className="block text-gray-700 font-medium" style={{ fontSize: 12 }}>
+          各指标曲线
+        </Text>
+        <Text className="block text-gray-400" style={{ fontSize: 10 }}>
+          点击卡片可切换上方主图
+        </Text>
+        <View className="flex flex-row flex-wrap mt-1">
           {DOPPLER_METRICS.map((metric) => {
             const result = results[metric.key]
             const lines: ChartLine[] = [
@@ -261,15 +265,17 @@ export function DopplerCalc() {
                 key={metric.key}
                 className={
                   metricKey === metric.key
-                    ? 'w-1/3 pl-1 pr-1 mb-2 rounded-lg bg-teal-50 p-1'
-                    : 'w-1/3 pl-1 pr-1 mb-2 rounded-lg bg-white p-1'
+                    ? 'w-1/3 pl-1 pr-1 mb-1 rounded bg-teal-50 p-1'
+                    : 'w-1/3 pl-1 pr-1 mb-1 rounded bg-white p-1'
                 }
                 onClick={() => setMetricKey(metric.key)}
               >
-                <View className="flex flex-row items-center justify-between mb-1">
-                  <Text className="block text-xs font-medium text-gray-700">{metric.shortName}</Text>
+                <View className="flex flex-row items-center justify-between">
+                  <Text className="block text-gray-700" style={{ fontSize: 10 }}>
+                    {metric.shortName}
+                  </Text>
                   {result ? (
-                    <Text className="block text-xs text-teal-600">
+                    <Text className="block text-teal-600" style={{ fontSize: 10 }}>
                       {result.percentile.toFixed(0)}th
                     </Text>
                   ) : null}
@@ -279,7 +285,7 @@ export function DopplerCalc() {
                   markers={markers}
                   gaMin={GA_MIN}
                   gaMax={GA_MAX}
-                  height={86}
+                  height={52}
                   compact
                   chartId={`doppler-mini-${metric.key}`}
                 />
