@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { View, Text, ScrollView } from '@tarojs/components'
+import Taro from '@tarojs/taro'
 import { ChevronRight, ArrowLeft } from 'lucide-react-taro'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -11,6 +12,7 @@ import {
   openCalculator,
   type CalcCategoryKey,
 } from '@/data/calculators'
+import { getSubCalcConfig } from '@/data/subcalc-modes'
 import './index.css'
 
 const ToolsPage = () => {
@@ -78,19 +80,32 @@ const ToolsPage = () => {
 
           {/* 子分类卡片列表 */}
           <View className="flex flex-col gap-2">
-            {category.subCategories.map((sub) => (
-              <Card
-                key={sub.key}
-                className="p-4 flex flex-row items-center gap-3 active:opacity-80"
-                onClick={() => setSelectedSubCategory(sub.key)}
-              >
-                <View className="flex-1 flex flex-col gap-1">
-                  <Text className="block text-sm font-medium text-gray-800">{sub.name}</Text>
-                  {sub.desc && <Text className="block text-xs text-gray-400">{sub.desc}</Text>}
-                </View>
-                <ChevronRight size={16} color="#9ca3af" />
-              </Card>
-            ))}
+            {category.subCategories.map((sub) => {
+              const hasSubCalc = getSubCalcConfig(selectedCategory, sub.key) !== null
+              return (
+                <Card
+                  key={sub.key}
+                  className="p-4 flex flex-row items-center gap-3 active:opacity-80"
+                  onClick={() => {
+                    if (hasSubCalc) {
+                      // 有计算模式配置，直接跳转到计算页面
+                      Taro.navigateTo({
+                        url: `/pages/subcalc/index?category=${selectedCategory}&sub=${sub.key}`,
+                      })
+                    } else {
+                      // 没有配置，显示公式列表
+                      setSelectedSubCategory(sub.key)
+                    }
+                  }}
+                >
+                  <View className="flex-1 flex flex-col gap-1">
+                    <Text className="block text-sm font-medium text-gray-800">{sub.name}</Text>
+                    {sub.desc && <Text className="block text-xs text-gray-400">{sub.desc}</Text>}
+                  </View>
+                  <ChevronRight size={16} color="#9ca3af" />
+                </Card>
+              )
+            })}
           </View>
         </View>
       </ScrollView>

@@ -5,7 +5,8 @@ export default defineAppConfig({
     'pages/learn/index',
     'pages/english/index',
     'pages/profile/index',
-    'pages/calc/index'
+    'pages/calc/index',
+    'pages/subcalc/index'
   ],
   window: {
     backgroundTextStyle: 'light',
