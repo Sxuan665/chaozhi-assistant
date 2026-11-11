@@ -10,6 +10,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -65,7 +66,6 @@ function toNumber(raw: string): number {
 export function TwinGrowthCalc() {
   const [weeks, setWeeks] = React.useState('')
   const [days, setDays] = React.useState('')
-  const [fetus, setFetus] = React.useState<Fetus>(1)
   const [values, setValues] = React.useState<Record<Fetus, MetricValues>>({
     1: EMPTY_VALUES,
     2: EMPTY_VALUES
@@ -152,8 +152,8 @@ export function TwinGrowthCalc() {
   }
 
   const handleClear = () => {
-    setValues((prev) => ({ ...prev, [fetus]: { ...EMPTY_VALUES } }))
-    showHint(`已清空胎儿${fetus}的输入`)
+    setValues({ 1: { ...EMPTY_VALUES }, 2: { ...EMPTY_VALUES } })
+    showHint('已清空输入')
   }
 
   const handleDelete = (index: number) => {
@@ -176,16 +176,15 @@ export function TwinGrowthCalc() {
     )
   }
 
-  /** 当前胎儿对应的记录，转换为通用生长记录结构 */
-  const activeRecords: GrowthRecord[] = React.useMemo(
-    () =>
-      records.map((record) => ({
-        id: record.id,
-        ga: record.ga,
-        ...(fetus === 1 ? record.twin1 : record.twin2)
-      })),
-    [records, fetus]
-  )
+  /** 两个胎儿的全部记录，转换为通用生长记录结构（用颜色区分胎儿） */
+  const allRecords: GrowthRecord[] = React.useMemo(() => {
+    const list: GrowthRecord[] = []
+    records.forEach((record) => {
+      list.push({ id: `${record.id}-1`, ga: record.ga, ...record.twin1, color: FETUS_COLOR[1] })
+      list.push({ id: `${record.id}-2`, ga: record.ga, ...record.twin2, color: FETUS_COLOR[2] })
+    })
+    return list
+  }, [records])
 
   const cellWidth = 'w-16'
   const gaCellWidth = 'w-20'
@@ -223,29 +222,20 @@ export function TwinGrowthCalc() {
           </View>
         </View>
 
-        {/* 查看曲线：两个按钮分别与下方胎儿1、胎儿2 的输入列对齐 */}
+        {/* 胎儿标签：分别与下方胎儿1、胎儿2 的输入列对齐 */}
         <View className="flex flex-row items-center mb-3">
-          <Text className="block text-xs text-gray-400 w-40 shrink-0" />
-          <View className="flex-1">
-            <Button
-              size="sm"
-              variant={fetus === 1 ? 'default' : 'outline'}
-              className={fetus === 1 ? 'w-full bg-blue-600 text-white border-blue-600' : 'w-full text-blue-600'}
-              onClick={() => setFetus(1)}
-            >
-              查看曲线
-            </Button>
+          <View className="w-40 shrink-0" />
+          <View className="flex-1 flex flex-row">
+            <Badge className="bg-blue-600 text-white border-transparent">胎儿1</Badge>
           </View>
           <View className="w-6 ml-1 shrink-0" />
-          <View className="flex-1 ml-2">
-            <Button
-              size="sm"
-              variant={fetus === 2 ? 'default' : 'outline'}
-              className={fetus === 2 ? 'w-full bg-green-600 text-white border-green-600' : 'w-full text-green-600'}
-              onClick={() => setFetus(2)}
+          <View className="flex-1 ml-2 flex flex-row">
+            <Badge
+              variant="outline"
+              className="bg-white text-green-600 border-green-600"
             >
-              查看曲线
-            </Button>
+              胎儿2
+            </Badge>
           </View>
           <View className="w-6 ml-1 shrink-0" />
         </View>
@@ -400,6 +390,7 @@ export function TwinGrowthCalc() {
             <Text className={`${cellWidth} ${cellText} text-gray-500 border-b border-gray-100`}>
               孕周
             </Text>
+            <Text className="w-4 text-xs text-gray-500 py-2 border-b border-gray-100" />
             <Text className={`${cellWidth} ${cellText} text-gray-500 border-b border-gray-100`}>
               {chartMetric.toUpperCase()}
             </Text>
@@ -410,10 +401,10 @@ export function TwinGrowthCalc() {
               百分位数
             </Text>
           </View>
-          {activeRecords.length === 0 ? (
+          {allRecords.length === 0 ? (
             <Text className="block text-xs text-gray-400 py-3">暂无记录</Text>
           ) : (
-            activeRecords.map((record) => {
+            allRecords.map((record) => {
               const value = record[chartMetric]
               const hasValue = typeof value === 'number' && value > 0
               const z = hasValue
@@ -423,10 +414,16 @@ export function TwinGrowthCalc() {
                 ? percentileOf(TWIN_GROWTH_CURVE, chartMetric, record.ga, value)
                 : 0
               return (
-                <View key={record.id} className="flex flex-row">
+                <View key={record.id} className="flex flex-row items-center">
                   <Text className={`${cellWidth} ${cellText} border-b border-gray-100`}>
                     {Math.floor(record.ga / 7)}+{record.ga % 7}
                   </Text>
+                  <View className="w-4 flex flex-row items-center justify-center border-b border-gray-100">
+                    <View
+                      className="w-2 h-2 rounded-full"
+                      style={{ backgroundColor: record.color || '#9ca3af' }}
+                    />
+                  </View>
                   <Text className={`${cellWidth} ${cellText} border-b border-gray-100`}>
                     {hasValue ? value : '--'}
                   </Text>
@@ -448,7 +445,7 @@ export function TwinGrowthCalc() {
         <GrowthChart
           curve={TWIN_GROWTH_CURVE}
           metric={chartMetric}
-          records={activeRecords}
+          records={allRecords}
           unit={GROWTH_METRICS.find((m) => m.key === chartMetric)?.unit || ''}
           gaMin={GA_MIN}
           gaMax={GA_MAX}

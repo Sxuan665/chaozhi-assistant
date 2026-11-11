@@ -275,4 +275,6 @@ export interface GrowthRecord {
   ac?: number
   fl?: number
   efw?: number
+  /** 数据点颜色，双胎场景用于区分不同胎儿 */
+  color?: string
 }

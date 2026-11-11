@@ -223,7 +223,7 @@ export function GrowthChart({ curve, metric, records, unit, gaMin = GA_MIN, gaMa
                 top: toY(value) - 4,
                 width: 8,
                 height: 8,
-                backgroundColor: '#dc2626',
+                backgroundColor: record.color || '#dc2626',
                 borderRadius: 4,
               }}
             />
