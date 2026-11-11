@@ -124,12 +124,12 @@ export const CALCULATORS: CalculatorDef[] = [
     category: 'obstetrics',
     subCategory: 'ob_growth',
     name: '胎儿体重估算 (Hadlock)',
-    desc: '根据 BPD / HC / AC / FL 估测胎儿体重，产科常规评估胎儿生长。',
+    desc: '根据双顶径（BPD）/ 头围（HC）/ 腹围（AC）/ 股骨长（FL）估测胎儿体重，产科常规评估胎儿生长。',
     params: [
-      { key: 'bpd', label: '双顶径 BPD', unit: 'cm', placeholder: '如 9.2', step: '0.1', min: '0' },
-      { key: 'hc', label: '头围 HC', unit: 'cm', placeholder: '如 33.0', step: '0.1', min: '0' },
-      { key: 'ac', label: '腹围 AC（必填）', unit: 'cm', placeholder: '如 33.5', step: '0.1', min: '0', required: true },
-      { key: 'fl', label: '股骨长 FL（必填）', unit: 'cm', placeholder: '如 7.0', step: '0.1', min: '0', required: true },
+      { key: 'bpd', label: '双顶径（BPD）', unit: 'cm', placeholder: '如 9.2', step: '0.1', min: '0' },
+      { key: 'hc', label: '头围（HC）', unit: 'cm', placeholder: '如 33.0', step: '0.1', min: '0' },
+      { key: 'ac', label: '腹围（AC）（必填）', unit: 'cm', placeholder: '如 33.5', step: '0.1', min: '0', required: true },
+      { key: 'fl', label: '股骨长（FL）（必填）', unit: 'cm', placeholder: '如 7.0', step: '0.1', min: '0', required: true },
     ],
     formula: 'Hadlock 公式（1985）：\n全参数(4参数)：Log₁₀EFW = 1.3596 + 0.00061·BPD·HC + 0.0424·AC + 0.174·FL + 0.00061·BPD·AC − 0.00386·AC·FL\n仅腹围+股骨长：Log₁₀EFW = 1.304 + 0.05281·AC + 0.1938·FL − 0.004·AC·FL\n结果单位：kg',
     calc: (v) => {
@@ -172,14 +172,14 @@ export const CALCULATORS: CalculatorDef[] = [
     category: 'obstetrics',
     subCategory: 'ob_ga',
     name: '孕周评估 (LMP)',
-    desc: '以末次月经计算当前孕周与预产期，孕期保健与超声随访的基础。',
+    desc: '以末次月经（LMP）计算当前孕周与预产期，孕期保健与超声随访的基础。',
     params: [
       { key: 'lmpY', label: '末次月经 · 年', unit: '年', placeholder: '如 2024', type: 'number', min: '2000', max: '2100', required: true },
       { key: 'lmpM', label: '末次月经 · 月', unit: '月', placeholder: '如 6', type: 'number', min: '1', max: '12', required: true },
       { key: 'lmpD', label: '末次月经 · 日', unit: '日', placeholder: '如 15', type: 'number', min: '1', max: '31', required: true },
     ],
-    formula: '孕周 = 自末次月经(LMP)至今日的停经天数 ÷ 7\n预产期 EDD = LMP + 280 天',
-    notice: '适用于规律月经周期者；孕早期仍以超声 CRL 校正孕周更准确。',
+    formula: '孕周 = 自末次月经（LMP）至今日的停经天数 ÷ 7\n预产期（EDD）= LMP + 280 天',
+    notice: '适用于规律月经周期者；孕早期仍以超声头臀长（CRL）校正孕周更准确。',
     calc: (v) => {
       const y = num(v.lmpY)
       const m = num(v.lmpM)
@@ -213,7 +213,7 @@ export const CALCULATORS: CalculatorDef[] = [
     id: 'amniotic-fluid',
     category: 'obstetrics',
     subCategory: 'ob_amniotic',
-    name: '羊水指数 AFI',
+    name: '羊水指数（AFI）',
     desc: '四象限深度之和，评估羊水过多 / 过少，孕期超声常规。',
     params: [
       { key: 'q1', label: '右上象限深度', unit: 'cm', placeholder: '如 4.0', step: '0.1', min: '0', required: true },
@@ -221,7 +221,7 @@ export const CALCULATORS: CalculatorDef[] = [
       { key: 'q3', label: '右下象限深度', unit: 'cm', placeholder: '如 3.0', step: '0.1', min: '0', required: true },
       { key: 'q4', label: '左下象限深度', unit: 'cm', placeholder: '如 4.5', step: '0.1', min: '0', required: true },
     ],
-    formula: 'AFI = Q1 + Q2 + Q3 + Q4（四象限最大羊水深度之和）',
+    formula: '羊水指数（AFI）= Q1 + Q2 + Q3 + Q4（四象限最大羊水深度之和）',
     notice: 'AFI 受孕周影响；本表采用成人常用参考区间（5–24 cm）。',
     calc: (v) => {
       const values = ['q1', 'q2', 'q3', 'q4'].map((k) => num(v[k]))
@@ -252,13 +252,13 @@ export const CALCULATORS: CalculatorDef[] = [
   {
     id: 'lvef',
     category: 'cardiac',
-    name: '左室射血分数 LVEF (Teichholz)',
-    desc: '由左室舒张/收缩末期内径推算 EDV、ESV 与射血分数。',
+    name: '左室射血分数（LVEF）(Teichholz)',
+    desc: '由左室舒张/收缩末期内径推算舒张末期容积（EDV）、收缩末期容积（ESV）与射血分数。',
     params: [
-      { key: 'lvdd', label: '舒张末期内径 LVEDD', unit: 'cm', placeholder: '如 5.0', step: '0.1', min: '0', required: true },
-      { key: 'lvds', label: '收缩末期内径 LVESD', unit: 'cm', placeholder: '如 3.2', step: '0.1', min: '0', required: true },
+      { key: 'lvdd', label: '舒张末期内径（LVEDD）', unit: 'cm', placeholder: '如 5.0', step: '0.1', min: '0', required: true },
+      { key: 'lvds', label: '收缩末期内径（LVESD）', unit: 'cm', placeholder: '如 3.2', step: '0.1', min: '0', required: true },
     ],
-    formula: 'Teichholz 法：\nEDV = 7/(2.4+LVEDD) × LVEDD³\nESV = 7/(2.4+LVESD) × LVESD³\nSV = EDV − ESV；LVEF = SV/EDV × 100%',
+    formula: 'Teichholz 法：\nEDV = 7/(2.4+LVEDD) × LVEDD³\nESV = 7/(2.4+LVESD) × LVESD³\n每搏输出量（SV）= EDV − ESV；LVEF = SV/EDV × 100%',
     notice: '仅适用于心肌形态大致正常者；节段性室壁运动异常时建议用 Simpson 双平面法。',
     calc: (v) => {
       const lvdd = num(v.lvdd)
