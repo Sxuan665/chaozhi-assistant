@@ -1,7 +1,7 @@
 import { View, Text, ScrollView } from '@tarojs/components'
 import * as React from 'react'
 import Taro from '@tarojs/taro'
-import { ArrowDownToLine, ChartColumn, Trash2 } from 'lucide-react-taro'
+import { Trash2 } from 'lucide-react-taro'
 
 import { GrowthChart } from '@/components/growth-chart'
 import {
@@ -319,14 +319,6 @@ export function TwinGrowthCalc() {
 
       {/* 图表区 */}
       <Card className="p-4">
-        <View className="flex flex-row items-center justify-center gap-2 mb-3">
-          <ArrowDownToLine size={16} color="#ea580c" />
-          <Text className="block text-sm text-orange-600">请点击切换图表</Text>
-          <View className="p-1 rounded border border-emerald-500">
-            <ChartColumn size={16} color="#10b981" />
-          </View>
-        </View>
-
         {/* 指标切换 */}
         <ScrollView scrollX className="w-full mb-3" enhanced showScrollbar={false}>
           <View className="flex flex-row gap-2 whitespace-nowrap">
