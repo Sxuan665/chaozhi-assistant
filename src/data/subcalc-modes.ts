@@ -150,7 +150,7 @@ export const OB_GA_CONFIG: SubCalcConfig = {
         { key: 'today', label: '当前日期（可选）', unit: '', type: 'date', required: false },
       ],
       calc: lmpToEdd,
-      formula: 'Naegele 公式：预产期（EDD）= 末次月经（LMP）+ 280 天',
+      formula: 'Naegele 公式：EDD = LMP + 280 天',
       notice: '适用于月经规律（28天周期）的孕妇',
     },
     {
@@ -158,11 +158,11 @@ export const OB_GA_CONFIG: SubCalcConfig = {
       name: '头臀长（CRL）',
       desc: '根据早孕期头臀长推算孕周',
       params: [
-        { key: 'crl', label: '头臀长（CRL）', unit: 'mm', required: true },
+        { key: 'crl', label: 'CRL', unit: 'mm', required: true },
         { key: 'examDate', label: '检查日期（可选）', unit: '', type: 'date', required: false },
       ],
       calc: crlToGa,
-      formula: 'Hadlock 公式：孕周（GA，天）= 8.052 × √头臀长（CRL）+ 23.73',
+      formula: 'Hadlock 公式：GA（天）= 8.052 × √CRL + 23.73',
       notice: '适用于孕 7-13 周，CRL 范围 10-84mm',
     },
     {
@@ -174,7 +174,7 @@ export const OB_GA_CONFIG: SubCalcConfig = {
         { key: 'embryoAge', label: '胚胎天数（D3=3, D5=5）', unit: '', required: true },
       ],
       calc: ivfToEdd,
-      formula: '预产期（EDD）= 移植日 + (266 - 胚胎天数)\n\n说明：D3 指第3天卵裂期胚胎（胚胎天数=3），D5 指第5天囊胚（胚胎天数=5）',
+      formula: 'EDD = 移植日 + (266 - 胚胎天数)\n\n说明：D3 指第3天卵裂期胚胎（胚胎天数=3），D5 指第5天囊胚（胚胎天数=5）',
       notice: '适用于试管婴儿（IVF）妊娠',
     },
     {
@@ -187,7 +187,7 @@ export const OB_GA_CONFIG: SubCalcConfig = {
         { key: 'days', label: '孕天（天）', unit: '', required: false },
       ],
       calc: gaToDate,
-      formula: '末次月经（LMP）= 检查日 - 孕天数；预产期（EDD）= LMP + 280 天',
+      formula: 'LMP = 检查日 - 孕天数；EDD = LMP + 280 天',
     },
     {
       key: 'edd_to_lmp',
@@ -197,7 +197,7 @@ export const OB_GA_CONFIG: SubCalcConfig = {
         { key: 'eddDate', label: '预产期', unit: '', type: 'date', required: true },
       ],
       calc: eddToLmp,
-      formula: '末次月经（LMP）= 预产期（EDD）- 280 天',
+      formula: 'LMP = EDD - 280 天',
     },
   ],
 }

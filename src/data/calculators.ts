@@ -178,8 +178,8 @@ export const CALCULATORS: CalculatorDef[] = [
       { key: 'lmpM', label: '末次月经 · 月', unit: '月', placeholder: '如 6', type: 'number', min: '1', max: '12', required: true },
       { key: 'lmpD', label: '末次月经 · 日', unit: '日', placeholder: '如 15', type: 'number', min: '1', max: '31', required: true },
     ],
-    formula: '孕周 = 自末次月经（LMP）至今日的停经天数 ÷ 7\n预产期（EDD）= LMP + 280 天',
-    notice: '适用于规律月经周期者；孕早期仍以超声头臀长（CRL）校正孕周更准确。',
+    formula: '孕周 = 自 LMP 至今日的停经天数 ÷ 7\nEDD = LMP + 280 天',
+    notice: '适用于规律月经周期者；孕早期仍以超声 CRL 校正孕周更准确。',
     calc: (v) => {
       const y = num(v.lmpY)
       const m = num(v.lmpM)
