@@ -246,11 +246,6 @@ export function DopplerCalc() {
                 <Text className="block text-xs text-blue-700 leading-relaxed">
                   {current.momNote}
                 </Text>
-                {current.momReference ? (
-                  <Text className="block text-xs text-blue-600 mt-2 leading-relaxed">
-                    参考文献：{current.momReference}
-                  </Text>
-                ) : null}
               </View>
             ) : null}
           </View>
