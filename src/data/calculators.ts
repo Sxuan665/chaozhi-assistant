@@ -91,19 +91,19 @@ export const CALC_CATEGORIES: CalcCategory[] = [
 ]
 
 // ---------- 工具函数 ----------
-const num = (v: any): number => {
+export const num = (v: any): number => {
   const n = parseFloat(v)
   return Number.isNaN(n) ? NaN : n
 }
-const fmt = (n: number, digits = 1): string => {
+export const fmt = (n: number, digits = 1): string => {
   if (!Number.isFinite(n)) return '—'
   return n.toFixed(digits)
 }
-const pick = (v: Record<string, any>, ...keys: string[]) =>
+export const pick = (v: Record<string, any>, ...keys: string[]) =>
   keys.filter((k) => k in v && v[k] !== '' && num(v[k]) === num(v[k]))
 
 /** 参考值判断辅助 */
-const rangeFlag = (val: number, low: number, high: number): 'normal' | 'danger' =>
+export const rangeFlag = (val: number, low: number, high: number): 'normal' | 'danger' =>
   val < low || val > high ? 'danger' : 'normal'
 
 // 末次月经解析（兼容 iOS 的日期解析问题，手动拼）

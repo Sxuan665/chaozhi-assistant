@@ -4,6 +4,7 @@
  */
 
 import type { CalcParam, CalcFn } from './calculators'
+import { num, fmt, pick, rangeFlag } from './calculators'
 
 // 计算模式
 export interface CalcMode {
@@ -202,9 +203,71 @@ export const OB_GA_CONFIG: SubCalcConfig = {
   ],
 }
 
+// ========== 胎儿生长及胎儿体重估算 ==========
+
+// 胎儿体重估算（Hadlock 公式）
+const calcFetalWeight: CalcFn = (v) => {
+  const ac = num(v.ac)
+  const fl = num(v.fl)
+  if (!(ac > 0) || !(fl > 0)) {
+    return [{ label: '计算', value: '请填写腹围与股骨长', unit: '', flag: 'warn' }]
+  }
+  const hasFull = pick(v, 'bpd', 'hc', 'ac', 'fl').length === 4
+  const bpd = num(v.bpd)
+  const hc = num(v.hc)
+  let logW: number
+  if (hasFull) {
+    logW =
+      1.3596 +
+      0.00061 * bpd * hc +
+      0.0424 * ac +
+      0.174 * fl +
+      0.00061 * bpd * ac -
+      0.00386 * ac * fl
+  } else {
+    logW = 1.304 + 0.05281 * ac + 0.1938 * fl - 0.004 * ac * fl
+  }
+  const weightKg = Math.pow(10, logW)
+  const weightG = weightKg * 1000
+  const flag = weightG <= 0 ? 'warn' : rangeFlag(weightG, 2500, 4000)
+  return [
+    {
+      label: hasFull ? '胎儿体重 EFW (4参数)' : '胎儿体重 EFW (腹围+股骨长)',
+      value: fmt(weightG, 0),
+      unit: 'g',
+      ref: '正常足月约 2500–4000 g',
+      flag: flag as any,
+    },
+  ]
+}
+
+const OB_GROWTH_CONFIG: SubCalcConfig = {
+  categoryKey: 'obstetrics',
+  subCategoryKey: 'ob_growth',
+  name: '胎儿生长及胎儿体重估算',
+  desc: '根据超声测量参数估算胎儿体重',
+  modes: [
+    {
+      key: 'fetal_weight',
+      name: '胎儿体重估算',
+      desc: '根据双顶径（BPD）/ 头围（HC）/ 腹围（AC）/ 股骨长（FL）估测胎儿体重',
+      params: [
+        { key: 'bpd', label: '双顶径（BPD）', unit: 'cm', placeholder: '如 9.2', step: '0.1', min: '0' },
+        { key: 'hc', label: '头围（HC）', unit: 'cm', placeholder: '如 33.0', step: '0.1', min: '0' },
+        { key: 'ac', label: '腹围（AC）（必填）', unit: 'cm', placeholder: '如 33.5', step: '0.1', min: '0', required: true },
+        { key: 'fl', label: '股骨长（FL）（必填）', unit: 'cm', placeholder: '如 7.0', step: '0.1', min: '0', required: true },
+      ],
+      calc: calcFetalWeight,
+      formula: 'Hadlock 公式（1985）：\n全参数(4参数)：Log₁₀EFW = 1.3596 + 0.00061·BPD·HC + 0.0424·AC + 0.174·FL + 0.00061·BPD·AC − 0.00386·AC·FL\n仅腹围+股骨长：Log₁₀EFW = 1.304 + 0.05281·AC + 0.1938·FL − 0.004·AC·FL\n结果单位：kg',
+      notice: '腹围（AC）和股骨长（FL）为必填项；如填写双顶径（BPD）和头围（HC），将使用4参数公式计算更精确结果。',
+    },
+  ],
+}
+
 // 所有子分类配置（后续可扩展）
 export const SUBCALC_CONFIGS: Record<string, SubCalcConfig> = {
   ob_ga: OB_GA_CONFIG,
+  ob_growth: OB_GROWTH_CONFIG,
 }
 
 // 获取子分类配置
