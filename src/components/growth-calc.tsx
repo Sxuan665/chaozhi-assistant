@@ -6,6 +6,12 @@ import { GrowthChart } from '@/components/growth-chart'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import {
   GROWTH_CURVE_STANDARDS,
@@ -140,28 +146,11 @@ export function GrowthCalc() {
           </View>
           <Text
             className="text-xs text-red-600 shrink-0 ml-2"
-            onClick={() => setPickerOpen((prev) => !prev)}
+            onClick={() => setPickerOpen(true)}
           >
             点击切换
           </Text>
         </View>
-        {pickerOpen && (
-          <View className="mt-2 flex flex-col gap-1">
-            {GROWTH_CURVE_STANDARDS.map((item) => (
-              <View
-                key={item.key}
-                className="flex flex-row items-center justify-between bg-white rounded px-2 py-2"
-                onClick={() => {
-                  setCurveKey(item.key)
-                  setPickerOpen(false)
-                }}
-              >
-                <Text className="text-xs text-gray-800">{item.name}</Text>
-                <Text className="text-xs text-gray-400">{item.desc}</Text>
-              </View>
-            ))}
-          </View>
-        )}
       </View>
 
       {/* 输入区 */}
@@ -369,6 +358,51 @@ export function GrowthCalc() {
           }
         />
       </Card>
+
+      {/* 曲线标准选择弹窗（底部弹出） */}
+      <Sheet open={pickerOpen} onOpenChange={setPickerOpen}>
+        <SheetContent
+          side="bottom"
+          className="bg-white rounded-t-2xl p-4"
+          style={{ position: 'fixed', left: 0, right: 0, bottom: 0 }}
+        >
+          <SheetHeader className="mb-3 pr-8">
+            <SheetTitle className="text-base font-semibold text-gray-800">
+              选择曲线标准
+            </SheetTitle>
+          </SheetHeader>
+          <View className="flex flex-col gap-2">
+            {GROWTH_CURVE_STANDARDS.map((item) => {
+              const active = item.key === curve.key
+              return (
+                <View
+                  key={item.key}
+                  className={
+                    active
+                      ? 'flex flex-row items-center justify-between rounded-lg border border-teal-300 bg-teal-50 px-3 py-3'
+                      : 'flex flex-row items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-3'
+                  }
+                  onClick={() => {
+                    setCurveKey(item.key)
+                    setPickerOpen(false)
+                  }}
+                >
+                  <Text
+                    className={
+                      active
+                        ? 'text-sm font-semibold text-teal-700'
+                        : 'text-sm text-gray-800'
+                    }
+                  >
+                    {item.name}
+                  </Text>
+                  <Text className="text-xs text-gray-400 ml-2">{item.desc}</Text>
+                </View>
+              )
+            })}
+          </View>
+        </SheetContent>
+      </Sheet>
     </View>
   )
 }
