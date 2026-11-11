@@ -226,13 +226,18 @@ export function TwinGrowthCalc() {
         <View className="flex flex-row items-center mb-3">
           <View className="w-40 shrink-0" />
           <View className="flex-1 flex flex-row">
-            <Badge className="bg-blue-600 text-white border-transparent">胎儿1</Badge>
+            <Badge
+              variant="outline"
+              className="bg-white text-blue-600 border-blue-600 whitespace-nowrap"
+            >
+              胎儿1
+            </Badge>
           </View>
           <View className="w-6 ml-1 shrink-0" />
           <View className="flex-1 ml-2 flex flex-row">
             <Badge
               variant="outline"
-              className="bg-white text-green-600 border-green-600"
+              className="bg-white text-green-600 border-green-600 whitespace-nowrap"
             >
               胎儿2
             </Badge>
