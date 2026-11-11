@@ -1,4 +1,4 @@
-import { View, Text, ScrollView } from '@tarojs/components'
+import { View, Text } from '@tarojs/components'
 import * as React from 'react'
 
 import { Card } from '@/components/ui/card'
@@ -113,32 +113,30 @@ export function DopplerCalc() {
       </Card>
 
       {/* 指标切换 */}
-      <ScrollView scrollX className="w-full mb-3" enhanced showScrollbar={false}>
-        <View className="flex flex-row gap-2 whitespace-nowrap">
-          {DOPPLER_METRICS.map((metric) => (
-            <View
-              key={metric.key}
+      <View className="flex flex-wrap gap-1 mb-3">
+        {DOPPLER_METRICS.map((metric) => (
+          <View
+            key={metric.key}
+            className={
+              metricKey === metric.key
+                ? 'flex-shrink-0 whitespace-nowrap bg-teal-500 rounded-lg px-2 py-1'
+                : 'flex-shrink-0 whitespace-nowrap bg-gray-100 rounded-lg px-2 py-1'
+            }
+            onClick={() => setMetricKey(metric.key)}
+          >
+            <Text
               className={
                 metricKey === metric.key
-                  ? 'flex-shrink-0 whitespace-nowrap bg-teal-500 rounded-lg px-3 py-1'
-                  : 'flex-shrink-0 whitespace-nowrap bg-gray-100 rounded-lg px-3 py-1'
+                  ? 'block whitespace-nowrap text-white font-medium'
+                  : 'block whitespace-nowrap text-gray-600'
               }
-              onClick={() => setMetricKey(metric.key)}
+              style={{ fontSize: 12 }}
             >
-              <Text
-                className={
-                  metricKey === metric.key
-                    ? 'block whitespace-nowrap text-white font-medium'
-                    : 'block whitespace-nowrap text-gray-600'
-                }
-                style={{ fontSize: 13 }}
-              >
-                {metric.shortName}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </ScrollView>
+              {metric.shortName}
+            </Text>
+          </View>
+        ))}
+      </View>
 
       {/* 测量输入与结果 */}
       <Card className="p-4 mb-3">
