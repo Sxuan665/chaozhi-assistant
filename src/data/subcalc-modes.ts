@@ -66,7 +66,7 @@ const crlToGa: CalcFn = (v) => {
 
   return [
     { label: '孕周', value: `${weeks}周${days}天`, unit: '' },
-    { label: '孕天数', value: String(Math.round(gaDays)), unit: '天' },
+    { label: '妊娠天数', value: String(Math.round(gaDays)), unit: '天' },
     { label: '推算预产期', value: edd.toISOString().split('T')[0], unit: '' },
   ]
 }
@@ -184,10 +184,10 @@ export const OB_GA_CONFIG: SubCalcConfig = {
       params: [
         { key: 'examDate', label: '检查日期', unit: '', type: 'date', required: true },
         { key: 'weeks', label: '孕周（周）', unit: '', required: true },
-        { key: 'days', label: '孕天（天）', unit: '', required: false },
+        { key: 'days', label: '妊娠天数（天）', unit: '', required: false },
       ],
       calc: gaToDate,
-      formula: 'LMP = 检查日 - 孕天数；EDD = LMP + 280 天',
+      formula: 'LMP = 检查日 - 妊娠天数；EDD = LMP + 280 天',
     },
     {
       key: 'edd_to_lmp',
