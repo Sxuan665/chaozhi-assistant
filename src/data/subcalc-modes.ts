@@ -174,7 +174,7 @@ export const OB_GA_CONFIG: SubCalcConfig = {
         { key: 'embryoAge', label: '胚胎天数（D3=3, D5=5）', unit: '', required: true },
       ],
       calc: ivfToEdd,
-      formula: 'EDD = 移植日 + (266 - 胚胎天数)',
+      formula: 'EDD = 移植日 + (266 - 胚胎天数)\n\n说明：D3 指第3天卵裂期胚胎（胚胎天数=3），D5 指第5天囊胚（胚胎天数=5）',
       notice: '适用于试管婴儿（IVF）妊娠',
     },
     {
