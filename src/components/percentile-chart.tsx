@@ -25,7 +25,7 @@ interface PercentileChartProps {
   chartId?: string
 }
 
-const AXIS_LEFT = 38
+const AXIS_LEFT_BASE = 38
 const AXIS_BOTTOM = 20
 const AXIS_TOP = 8
 const AXIS_RIGHT = 8
@@ -75,16 +75,31 @@ export function PercentileChart({
   chartId = 'percentile-chart-box'
 }: PercentileChartProps) {
   const [width, setWidth] = React.useState(0)
+  // 紧凑模式（缩略图）收窄左侧刻度区，让绘图区更大
+  const axisLeft = compact ? 24 : AXIS_LEFT_BASE
 
   React.useEffect(() => {
-    const query = Taro.createSelectorQuery()
-    query
-      .select(`#${chartId}`)
-      .boundingClientRect((rect: any) => {
-        if (rect && rect.width) setWidth(rect.width)
-      })
-      .exec()
-  }, [chartId])
+    let timer: any = null
+    const measure = (retry: number) => {
+      const query = Taro.createSelectorQuery()
+      query
+        .select(`#${chartId}`)
+        .boundingClientRect()
+        .exec((res: any) => {
+          // 小程序端返回数组，H5 端返回单个对象，两端都要兼容
+          const rect = Array.isArray(res) ? res[0] : res
+          if (rect && rect.width) {
+            setWidth(rect.width)
+          } else if (retry > 0) {
+            timer = setTimeout(() => measure(retry - 1), 120)
+          }
+        })
+    }
+    measure(3)
+    return () => {
+      if (timer) clearTimeout(timer)
+    }
+  }, [chartId, lines.length])
 
   const allValues: number[] = []
   lines.forEach((line) => line.points.forEach((p) => allValues.push(p.value)))
@@ -108,10 +123,10 @@ export function PercentileChart({
   minV -= pad
   maxV += pad
 
-  const plotW = width - AXIS_LEFT - AXIS_RIGHT
+  const plotW = width - axisLeft - AXIS_RIGHT
   const plotH = height - AXIS_TOP - AXIS_BOTTOM
 
-  const xOf = (ga: number) => AXIS_LEFT + ((ga - gaMin) / (gaMax - gaMin)) * plotW
+  const xOf = (ga: number) => axisLeft + ((ga - gaMin) / (gaMax - gaMin)) * plotW
   const yOf = (v: number) => AXIS_TOP + (1 - (v - minV) / (maxV - minV)) * plotH
 
   const yTicks = [maxV, (maxV + minV) / 2, minV]
@@ -127,7 +142,7 @@ export function PercentileChart({
           <View
             className="absolute"
             style={{
-              left: AXIS_LEFT,
+              left: axisLeft,
               top: yOf(tick),
               width: plotW,
               height: 1,
@@ -136,7 +151,7 @@ export function PercentileChart({
           />
           <Text
             className="absolute text-gray-400"
-            style={{ left: 0, top: yOf(tick) - 8, width: AXIS_LEFT - 6, fontSize: 10 }}
+            style={{ left: 0, top: yOf(tick) - 8, width: axisLeft - 4, fontSize: compact ? 8 : 10 }}
           >
             {tick.toFixed(tick < 10 ? 2 : 1)}
           </Text>
@@ -146,11 +161,11 @@ export function PercentileChart({
       {/* 坐标轴 */}
       <View
         className="absolute bg-gray-300"
-        style={{ left: AXIS_LEFT, top: AXIS_TOP, width: 1, height: plotH }}
+        style={{ left: axisLeft, top: AXIS_TOP, width: 1, height: plotH }}
       />
       <View
         className="absolute bg-gray-300"
-        style={{ left: AXIS_LEFT, top: AXIS_TOP + plotH, width: plotW, height: 1 }}
+        style={{ left: axisLeft, top: AXIS_TOP + plotH, width: plotW, height: 1 }}
       />
 
       {/* X 轴孕周刻度 */}
@@ -158,7 +173,7 @@ export function PercentileChart({
         <Text
           key={`x${tick}`}
           className="absolute text-gray-400"
-          style={{ left: xOf(tick) - 10, top: AXIS_TOP + plotH + 4, width: 24, fontSize: 10 }}
+          style={{ left: xOf(tick) - 10, top: AXIS_TOP + plotH + 4, width: 24, fontSize: compact ? 8 : 10 }}
         >
           {tick}
         </Text>
@@ -199,7 +214,7 @@ export function PercentileChart({
 
       {/* 图例 */}
       {!compact && (
-        <View className="absolute flex flex-row flex-wrap" style={{ left: AXIS_LEFT, top: 0 }}>
+        <View className="absolute flex flex-row flex-wrap" style={{ left: axisLeft, top: 0 }}>
           {lines.map((line, i) => (
             <View key={`lg${i}`} className="flex flex-row items-center mr-3 mb-1">
               <View

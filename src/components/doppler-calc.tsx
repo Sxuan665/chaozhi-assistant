@@ -261,8 +261,8 @@ export function DopplerCalc() {
                 key={metric.key}
                 className={
                   metricKey === metric.key
-                    ? 'w-1/2 pr-2 mb-3 rounded-lg bg-teal-50 p-2'
-                    : 'w-1/2 pr-2 mb-3 rounded-lg bg-white p-2'
+                    ? 'w-1/3 pl-1 pr-1 mb-2 rounded-lg bg-teal-50 p-1'
+                    : 'w-1/3 pl-1 pr-1 mb-2 rounded-lg bg-white p-1'
                 }
                 onClick={() => setMetricKey(metric.key)}
               >
@@ -279,7 +279,7 @@ export function DopplerCalc() {
                   markers={markers}
                   gaMin={GA_MIN}
                   gaMax={GA_MAX}
-                  height={110}
+                  height={86}
                   compact
                   chartId={`doppler-mini-${metric.key}`}
                 />

@@ -65,10 +65,12 @@ export function GrowthChart({ curve, metric, records, unit }: GrowthChartProps) 
     const query = Taro.createSelectorQuery()
     query
       .select(`#${containerId}`)
-      .boundingClientRect((rect: any) => {
+      .boundingClientRect()
+      .exec((res: any) => {
+        // 小程序端返回数组，H5 端返回单个对象，两端都要兼容
+        const rect = Array.isArray(res) ? res[0] : res
         if (rect && rect.width) setWidth(rect.width)
       })
-      .exec()
   }, [curve.key, metric])
 
   const plotWidth = Math.max(width - AXIS_LEFT - AXIS_RIGHT, 10)
