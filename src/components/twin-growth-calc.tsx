@@ -223,24 +223,31 @@ export function TwinGrowthCalc() {
           </View>
         </View>
 
-        {/* 胎儿切换 */}
-        <View className="flex flex-row items-center justify-center gap-4 mb-4">
-          <Button
-            size="sm"
-            variant={fetus === 1 ? 'default' : 'outline'}
-            className={fetus === 1 ? 'bg-blue-600 text-white border-blue-600' : ''}
-            onClick={() => setFetus(1)}
-          >
-            胎儿1
-          </Button>
-          <Button
-            size="sm"
-            variant={fetus === 2 ? 'default' : 'outline'}
-            className={fetus === 2 ? 'bg-green-600 text-white border-green-600' : ''}
-            onClick={() => setFetus(2)}
-          >
-            胎儿2
-          </Button>
+        {/* 查看曲线：两个按钮分别与下方胎儿1、胎儿2 的输入列对齐 */}
+        <View className="flex flex-row items-center mb-3">
+          <Text className="block text-xs text-gray-400 w-40 shrink-0" />
+          <View className="flex-1">
+            <Button
+              size="sm"
+              variant={fetus === 1 ? 'default' : 'outline'}
+              className={fetus === 1 ? 'w-full bg-blue-600 text-white border-blue-600' : 'w-full text-blue-600'}
+              onClick={() => setFetus(1)}
+            >
+              查看曲线
+            </Button>
+          </View>
+          <View className="w-6 ml-1 shrink-0" />
+          <View className="flex-1 ml-2">
+            <Button
+              size="sm"
+              variant={fetus === 2 ? 'default' : 'outline'}
+              className={fetus === 2 ? 'w-full bg-green-600 text-white border-green-600' : 'w-full text-green-600'}
+              onClick={() => setFetus(2)}
+            >
+              查看曲线
+            </Button>
+          </View>
+          <View className="w-6 ml-1 shrink-0" />
         </View>
 
         {/* 双列测量输入：左列为胎儿1，右列为胎儿2，测量值下方实时显示百分位(Z-score) */}
@@ -281,7 +288,7 @@ export function TwinGrowthCalc() {
           继续添加数据
         </Button>
         <Text className="block text-xs text-blue-600 text-center mt-2">
-          继续添加记录显示生长趋势
+          ⚠ 继续添加记录显示生长趋势
         </Text>
         {hint ? (
           <Text className="block text-xs text-teal-600 text-center mt-1">{hint}</Text>
@@ -296,6 +303,7 @@ export function TwinGrowthCalc() {
             <Text className={`${gaCellWidth} ${cellText} text-gray-500 border-b border-gray-100`}>
               孕周
             </Text>
+            <Text className="w-6 text-xs text-gray-500 py-2 px-1 border-b border-gray-100" />
             {GROWTH_METRICS.map((metric) => (
               <Text
                 key={metric.key}
@@ -322,9 +330,9 @@ export function TwinGrowthCalc() {
                         <View
                           className={`${gaCellWidth} ${cellText} border-b border-gray-100 flex flex-row items-center`}
                         >
-                          {f === 1 ? (
-                            <Text className="block text-xs text-gray-700 mr-1">{gaText}</Text>
-                          ) : null}
+                          <Text className="block text-xs text-gray-700">{f === 1 ? gaText : ''}</Text>
+                        </View>
+                        <View className="w-6 flex flex-row items-center justify-center border-b border-gray-100">
                           <View
                             className="w-4 h-4 rounded-full flex items-center justify-center"
                             style={{ backgroundColor: FETUS_COLOR[f] }}
@@ -417,7 +425,7 @@ export function TwinGrowthCalc() {
               return (
                 <View key={record.id} className="flex flex-row">
                   <Text className={`${cellWidth} ${cellText} border-b border-gray-100`}>
-                    {record.ga.toFixed(1)}
+                    {Math.floor(record.ga / 7)}+{record.ga % 7}
                   </Text>
                   <Text className={`${cellWidth} ${cellText} border-b border-gray-100`}>
                     {hasValue ? value : '--'}
