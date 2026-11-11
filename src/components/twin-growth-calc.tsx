@@ -280,7 +280,7 @@ export function TwinGrowthCalc() {
         </View>
 
         <Button className="w-full mt-4" onClick={handleRecord}>
-          继续添加数据
+          查看曲线
         </Button>
         <Text className="block text-xs text-blue-600 text-center mt-2">
           ⚠ 继续添加记录显示生长趋势
