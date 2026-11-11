@@ -69,6 +69,12 @@ export function DopplerCalc() {
   const current = DOPPLER_METRICS.find((m) => m.key === metricKey) || DOPPLER_METRICS[0]
   const currentResult = results[current.key]
 
+  /** MoM（倍中位数）：实测值 ÷ 该孕周中位值 */
+  const currentMom = React.useMemo(() => {
+    if (!currentResult || !currentResult.p50 || currentResult.p50 <= 0) return null
+    return currentResult.value / currentResult.p50
+  }, [currentResult])
+
   /** 当前指标曲线 */
   const currentLines: ChartLine[] = [
     { points: sampleCurve(current, 'p95'), color: '#dc2626', label: '95th' },
@@ -78,7 +84,11 @@ export function DopplerCalc() {
   const currentMarkers: ChartMarker[] =
     currentResult && ga ? [{ ga, value: currentResult.value, color: '#f59e0b' }] : []
 
-  const references = Array.from(new Set(DOPPLER_METRICS.map((m) => m.reference)))
+  const references = Array.from(
+    new Set(
+      DOPPLER_METRICS.flatMap((m) => [m.reference, m.momReference].filter(Boolean) as string[])
+    )
+  )
 
   return (
     <View>
@@ -161,6 +171,12 @@ export function DopplerCalc() {
           </View>
         ))}
 
+        {currentMom ? (
+          <Text className="block text-xs text-teal-600 mb-3">
+            MoM（倍中位数）：{currentMom.toFixed(2)}（实测值 ÷ 该孕周中位值）
+          </Text>
+        ) : null}
+
         {currentResult ? (
           <View>
             <View className="flex flex-row items-center bg-teal-50 rounded-lg p-3 mb-2">
@@ -200,13 +216,22 @@ export function DopplerCalc() {
                 {current.unit ? ` ${current.unit}` : ''}
               </Text>
             </View>
-            <View className="flex flex-row items-center justify-between bg-gray-50 rounded-lg px-3 py-2 mb-3">
+            <View className="flex flex-row items-center justify-between bg-gray-50 rounded-lg px-3 py-2 mb-2">
               <Text className="block text-xs text-gray-500">95th 参考值</Text>
               <Text className="block text-sm font-medium text-gray-700">
                 {currentResult.p95.toFixed(2)}
                 {current.unit ? ` ${current.unit}` : ''}
               </Text>
             </View>
+
+            {currentMom ? (
+              <View className="flex flex-row items-center justify-between bg-teal-50 rounded-lg px-3 py-2 mb-2">
+                <Text className="block text-xs text-gray-500">MoM（倍中位数）</Text>
+                <Text className="block text-sm font-medium text-teal-700">
+                  {currentMom.toFixed(2)}
+                </Text>
+              </View>
+            ) : null}
 
             <View className={`rounded-lg p-3 ${JUDGE_STYLE[currentResult.judge.level].box}`}>
               <Text
@@ -215,6 +240,19 @@ export function DopplerCalc() {
                 {JUDGE_STYLE[currentResult.judge.level].label}：{currentResult.judge.text}
               </Text>
             </View>
+
+            {current.momNote ? (
+              <View className="bg-blue-50 rounded-lg p-3 mt-2">
+                <Text className="block text-xs text-blue-700 leading-relaxed">
+                  {current.momNote}
+                </Text>
+                {current.momReference ? (
+                  <Text className="block text-xs text-blue-600 mt-2 leading-relaxed">
+                    参考文献：{current.momReference}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
           </View>
         ) : (
           <View className="bg-gray-50 rounded-lg p-4">
