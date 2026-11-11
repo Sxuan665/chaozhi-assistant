@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { GrowthCalc } from '@/components/growth-calc'
+import { DopplerCalc } from '@/components/doppler-calc'
 import { getSubCalcConfig } from '@/data/subcalc-modes'
 import { GROWTH_CURVE_STANDARDS } from '@/data/growth-curves'
 import './index.css'
@@ -24,6 +25,7 @@ const SubCalcPage = () => {
   const [results, setResults] = useState<Array<{ label: string; value: string; unit: string }>>([])
 
   const isGrowthPage = subCategoryKey === 'ob_growth'
+  const isDopplerPage = subCategoryKey === 'ob_doppler'
 
   if (!config) {
     return (
@@ -86,6 +88,8 @@ const SubCalcPage = () => {
         {/* 胎儿生长评估：专用布局（含曲线标准切换、百分位与生长曲线图） */}
         {isGrowthPage ? (
           <GrowthCalc />
+        ) : isDopplerPage ? (
+          <DopplerCalc />
         ) : (
           <>
         {/* Tabs 切换计算模式 */}

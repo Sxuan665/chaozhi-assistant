@@ -270,6 +270,14 @@ const OB_GROWTH_CONFIG: SubCalcConfig = {
 export const SUBCALC_CONFIGS: Record<string, SubCalcConfig> = {
   ob_ga: OB_GA_CONFIG,
   ob_growth: OB_GROWTH_CONFIG,
+  // 胎儿多普勒血流使用专用页面渲染（DopplerCalc），此处仅做路由注册
+  ob_doppler: {
+    categoryKey: 'obstetrics',
+    subCategoryKey: 'ob_doppler',
+    name: '胎儿多普勒血流',
+    desc: '脐动脉、大脑中动脉、静脉导管与脑-胎盘比评估',
+    modes: []
+  },
 }
 
 // 获取子分类配置
