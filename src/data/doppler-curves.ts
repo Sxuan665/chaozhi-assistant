@@ -41,9 +41,18 @@ export const DOPPLER_METRICS: DopplerMetricDef[] = [
     name: '脐动脉搏动指数',
     shortName: 'UA-PI',
     unit: '',
-    desc: '反映胎盘-脐动脉下游阻力，正常妊娠随孕周增加而下降',
-    params: [{ key: 'pi', label: '脐动脉搏动指数', unit: '' }],
-    compute: (v) => (v.pi > 0 ? v.pi : null),
+    desc: '由收缩期峰值流速（PSV）与舒张末期流速（EDV）计算，反映胎盘-脐动脉下游阻力，正常妊娠随孕周增加而下降',
+    params: [
+      { key: 'psv', label: '收缩期峰值流速', unit: 'cm/s' },
+      { key: 'edv', label: '舒张末期流速', unit: 'cm/s' }
+    ],
+    compute: (v) => {
+      if (v.psv > 0 && v.edv >= 0 && v.psv + 2 * v.edv > 0) {
+        // Pourcelot：PI =（PSV − EDV）/ 时间平均流速 ≈ 3(PSV − EDV)/(PSV + 2×EDV)
+        return (3 * (v.psv - v.edv)) / (v.psv + 2 * v.edv)
+      }
+      return null
+    },
     curve: [
       { ga: 20, p5: 0.82, p50: 1.12, p95: 1.55 },
       { ga: 24, p5: 0.78, p50: 1.05, p95: 1.45 },
@@ -61,12 +70,71 @@ export const DOPPLER_METRICS: DopplerMetricDef[] = [
     }
   },
   {
+    key: 'ua_sd',
+    name: '脐动脉收缩期/舒张末期比值',
+    shortName: 'UA-S/D',
+    unit: '',
+    desc: '收缩期峰值流速（PSV）与舒张末期流速（EDV）之比，反映脐血管下游阻力，正常妊娠随孕周增加而下降',
+    params: [
+      { key: 'psv', label: '收缩期峰值流速', unit: 'cm/s' },
+      { key: 'edv', label: '舒张末期流速', unit: 'cm/s' }
+    ],
+    compute: (v) => (v.psv > 0 && v.edv > 0 ? v.psv / v.edv : null),
+    curve: [
+      { ga: 20, p5: 2.3, p50: 2.95, p95: 4.0 },
+      { ga: 24, p5: 2.15, p50: 2.7, p95: 3.65 },
+      { ga: 28, p5: 2.0, p50: 2.55, p95: 3.45 },
+      { ga: 32, p5: 1.9, p50: 2.4, p95: 3.25 },
+      { ga: 36, p5: 1.8, p50: 2.3, p95: 3.05 },
+      { ga: 40, p5: 1.75, p50: 2.2, p95: 2.9 }
+    ],
+    reference:
+      'Meltzer SJ. Increased resistance in the umbilical artery: a review. Ultrasound Obstet Gynecol, 2004, 23(6): 691-698.',
+    judge: (p) => {
+      if (p >= 95) return { level: 'alert', text: '高于 95 百分位，提示胎盘下游阻力增高，建议联合脐动脉搏动指数评估' }
+      if (p >= 90) return { level: 'warn', text: '接近 95 百分位，建议复查动态观察' }
+      if (p <= 5) return { level: 'warn', text: '低于 5 百分位，提示高血流量状态，常见于脐动脉部分梗阻' }
+      return { level: 'normal', text: '在正常范围内' }
+    }
+  },
+  {
+    key: 'ua_ri',
+    name: '脐动脉阻力指数',
+    shortName: 'UA-RI',
+    unit: '',
+    desc: '（PSV − EDV）/ PSV，由收缩期峰值流速（PSV）与舒张末期流速（EDV）计算，反映胎盘-脐动脉下游阻力',
+    params: [
+      { key: 'psv', label: '收缩期峰值流速', unit: 'cm/s' },
+      { key: 'edv', label: '舒张末期流速', unit: 'cm/s' }
+    ],
+    compute: (v) => (v.psv > 0 && v.edv >= 0 ? (v.psv - v.edv) / v.psv : null),
+    curve: [
+      { ga: 20, p5: 0.55, p50: 0.66, p95: 0.78 },
+      { ga: 24, p5: 0.54, p50: 0.64, p95: 0.76 },
+      { ga: 28, p5: 0.52, p50: 0.62, p95: 0.74 },
+      { ga: 32, p5: 0.51, p50: 0.6, p95: 0.72 },
+      { ga: 36, p5: 0.5, p50: 0.59, p95: 0.7 },
+      { ga: 40, p5: 0.49, p50: 0.58, p95: 0.69 }
+    ],
+    reference:
+      'Meltzer SJ. Increased resistance in the umbilical artery: a review. Ultrasound Obstet Gynecol, 2004, 23(6): 691-698.',
+    judge: (p) => {
+      if (p >= 95) return { level: 'alert', text: '高于 95 百分位，提示胎盘下游阻力增高，需结合胎儿生长与羊水量评估' }
+      if (p >= 90) return { level: 'warn', text: '接近 95 百分位，建议复查动态观察' }
+      if (p <= 5) return { level: 'warn', text: '低于 5 百分位，提示高血流量状态，常见于脐动脉部分梗阻' }
+      return { level: 'normal', text: '在正常范围内' }
+    }
+  },
+  {
     key: 'ua_psv',
     name: '脐动脉收缩期峰值流速',
     shortName: 'UA-PSV',
     unit: 'cm/s',
-    desc: '脐动脉收缩期最大血流速度，随孕周递增，低于 5 百分位提示胎盘阻力增高',
-    params: [{ key: 'psv', label: '脐动脉 PSV', unit: 'cm/s' }],
+    desc: '脐动脉收缩期最大血流速度，随孕周递增，低于 5 百分位提示胎盘阻力增高；舒张末期流速（EDV）用于同步换算阻力指数',
+    params: [
+      { key: 'psv', label: '收缩期峰值流速', unit: 'cm/s' },
+      { key: 'edv', label: '舒张末期流速', unit: 'cm/s' }
+    ],
     compute: (v) => (v.psv > 0 ? v.psv : null),
     curve: [
       { ga: 20, p5: 55, p50: 78, p95: 110 },
