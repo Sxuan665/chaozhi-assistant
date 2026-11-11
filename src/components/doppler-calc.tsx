@@ -128,8 +128,8 @@ export function DopplerCalc() {
               <Text
                 className={
                   metricKey === metric.key
-                    ? 'block text-xs text-white font-medium'
-                    : 'block text-xs text-gray-600'
+                    ? 'block whitespace-nowrap text-xs text-white font-medium'
+                    : 'block whitespace-nowrap text-xs text-gray-600'
                 }
               >
                 {metric.shortName}
@@ -235,13 +235,13 @@ export function DopplerCalc() {
                 key={metric.key}
                 className={
                   metricKey === metric.key
-                    ? 'px-3 py-1 rounded-lg bg-teal-500'
-                    : 'px-3 py-1 rounded-lg bg-gray-100'
+                    ? 'flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-lg bg-teal-500'
+                    : 'flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-lg bg-gray-100'
                 }
                 onClick={() => setMetricKey(metric.key)}
               >
                 <Text
-                  className={`block ${metricKey === metric.key ? 'text-white' : 'text-gray-600'}`}
+                  className={`block whitespace-nowrap ${metricKey === metric.key ? 'text-white' : 'text-gray-600'}`}
                   style={{ fontSize: 13 }}
                 >
                   {metric.shortName}
