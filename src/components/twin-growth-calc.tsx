@@ -15,17 +15,23 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import {
   GROWTH_METRICS,
   type GrowthMetric,
   type GrowthRecord,
-  estimateFetalWeight,
   percentileOf,
   zScoreOf,
 } from '@/data/growth-curves'
 import {
-  TWIN_GROWTH_CURVE,
   TWIN_GROWTH_NOTE,
-  TWIN_GROWTH_REFERENCE,
+  TWIN_GROWTH_STANDARDS,
+  estimateTwinFetalWeight,
+  getTwinCurve,
 } from '@/data/twin-curves'
 
 const STORAGE_KEY = 'super_uz_twin_growth_records'
@@ -35,6 +41,9 @@ const GA_MIN = 16
 const GA_MAX = 38
 
 type Fetus = 1 | 2
+
+/** 体重录入方式：none 未录入；auto 自动估算；manual 手工录入 */
+type EfwMode = 'none' | 'auto' | 'manual'
 
 interface MetricValues {
   bpd: string
@@ -72,9 +81,13 @@ export function TwinGrowthCalc() {
   })
   const [records, setRecords] = React.useState<TwinRecord[]>([])
   const [chartMetric, setChartMetric] = React.useState<GrowthMetric>('bpd')
+  const [curveKey, setCurveKey] = React.useState('china_twin')
+  const [pickerOpen, setPickerOpen] = React.useState(false)
+  const [efwMode, setEfwMode] = React.useState<Record<Fetus, EfwMode>>({ 1: 'none', 2: 'none' })
   const [openItems, setOpenItems] = React.useState<string[]>(['ref'])
   const [hint, setHint] = React.useState('')
 
+  const curve = getTwinCurve(curveKey)
   React.useEffect(() => {
     try {
       const raw = Taro.getStorageSync(STORAGE_KEY)
@@ -86,31 +99,42 @@ export function TwinGrowthCalc() {
 
   const ga = toNumber(weeks) * 7 + toNumber(days)
 
-  // 填写腹围与股骨长后自动估算胎儿体重（两个胎儿分别估算）
+  // 填写腹围与股骨长后自动估算两个胎儿的体重（双胎校正公式）
   React.useEffect(() => {
     setValues((prev) => {
       let changed = false
       const next: Record<Fetus, MetricValues> = { ...prev }
       const twins: Fetus[] = [1, 2]
       twins.forEach((f) => {
-        if (next[f].efw) return
-        const efw = estimateFetalWeight({
-          bpd: toNumber(next[f].bpd),
-          hc: toNumber(next[f].hc),
-          ac: toNumber(next[f].ac),
-          fl: toNumber(next[f].fl)
-        })
-        if (efw) {
-          next[f] = { ...next[f], efw: String(efw) }
+        if (efwMode[f] !== 'auto') return
+        const efw = estimateTwinFetalWeight(
+          {
+            bpd: toNumber(next[f].bpd),
+            hc: toNumber(next[f].hc),
+            ac: toNumber(next[f].ac),
+            fl: toNumber(next[f].fl)
+          },
+          ga
+        )
+        const text = efw ? String(efw) : ''
+        if (text !== next[f].efw) {
+          next[f] = { ...next[f], efw: text }
           changed = true
         }
       })
       return changed ? next : prev
     })
-  }, [values])
+  }, [values, ga, efwMode])
 
   const setValue = (f: Fetus, key: GrowthMetric, raw: string) => {
     setValues((prev) => ({ ...prev, [f]: { ...prev[f], [key]: raw } }))
+    if (key === 'efw') {
+      // 手工输入的体重不再被自动估算覆盖
+      setEfwMode((prev) => ({ ...prev, [f]: raw.trim() ? 'manual' : 'none' }))
+      return
+    }
+    // 测量值变化时开启自动估算（已手工录入体重则保持不变）
+    setEfwMode((prev) => (prev[f] === 'none' ? { ...prev, [f]: 'auto' } : prev))
   }
 
   const persist = (list: TwinRecord[]) => {
@@ -153,6 +177,7 @@ export function TwinGrowthCalc() {
 
   const handleClear = () => {
     setValues({ 1: { ...EMPTY_VALUES }, 2: { ...EMPTY_VALUES } })
+    setEfwMode({ 1: 'none', 2: 'none' })
     showHint('已清空输入')
   }
 
@@ -166,8 +191,8 @@ export function TwinGrowthCalc() {
     if (!ga || !(raw > 0)) {
       return <Text className="block text-xs text-gray-300">--</Text>
     }
-    const z = zScoreOf(TWIN_GROWTH_CURVE, metric, ga, raw)
-    const p = percentileOf(TWIN_GROWTH_CURVE, metric, ga, raw)
+    const z = zScoreOf(curve, metric, ga, raw)
+    const p = percentileOf(curve, metric, ga, raw)
     const abnormal = p < 10 || p > 90
     return (
       <Text className={abnormal ? 'block text-xs text-red-500' : 'block text-xs text-gray-400'}>
@@ -192,6 +217,25 @@ export function TwinGrowthCalc() {
 
   return (
     <View className="flex flex-col gap-4">
+      {/* 曲线标准选择提示条 */}
+      <View className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+        <View className="flex flex-row items-center justify-between">
+          <View className="flex-row items-center flex-1">
+            <Text className="block text-xs text-amber-700 shrink-0">曲线标准：</Text>
+            <Text className="block text-sm font-semibold text-amber-800 ml-1">
+              {curve.name}（{curve.desc}）
+            </Text>
+          </View>
+          <Text
+            className="block text-xs text-red-600 shrink-0 ml-2"
+            onClick={() => setPickerOpen(true)}
+          >
+            点击切换
+          </Text>
+        </View>
+        <Text className="block text-xs text-amber-700 mt-1">{curve.scopeNote}</Text>
+      </View>
+
       {/* 输入区 */}
       <Card className="p-4">
         {/* 孕周 */}
@@ -413,10 +457,10 @@ export function TwinGrowthCalc() {
               const value = record[chartMetric]
               const hasValue = typeof value === 'number' && value > 0
               const z = hasValue
-                ? zScoreOf(TWIN_GROWTH_CURVE, chartMetric, record.ga, value)
+                ? zScoreOf(curve, chartMetric, record.ga, value)
                 : 0
               const p = hasValue
-                ? percentileOf(TWIN_GROWTH_CURVE, chartMetric, record.ga, value)
+                ? percentileOf(curve, chartMetric, record.ga, value)
                 : 0
               return (
                 <View key={record.id} className="flex flex-row items-center">
@@ -445,10 +489,10 @@ export function TwinGrowthCalc() {
         </ScrollView>
 
         <Text className="block text-sm font-semibold text-gray-700 text-center mb-2">
-          {chartMetric.toUpperCase()}生长曲线 - 双胎
+          {chartMetric.toUpperCase()}生长曲线 - 双胎（{curve.shortName}）
         </Text>
         <GrowthChart
-          curve={TWIN_GROWTH_CURVE}
+          curve={curve}
           metric={chartMetric}
           records={allRecords}
           unit={GROWTH_METRICS.find((m) => m.key === chartMetric)?.unit || ''}
@@ -473,9 +517,18 @@ export function TwinGrowthCalc() {
           <AccordionItem value="ref">
             <AccordionTrigger className="text-sm text-gray-700">参考文献</AccordionTrigger>
             <AccordionContent>
-              <Text className="block text-xs text-gray-500 leading-relaxed">
-                {TWIN_GROWTH_REFERENCE}
-              </Text>
+              <View className="flex flex-col gap-2">
+                {TWIN_GROWTH_STANDARDS.map((item) => (
+                  <View key={item.key} className="flex flex-col">
+                    <Text className="block text-xs text-gray-600">
+                      {item.name}（{item.scope === 'twin' ? '双胎专属' : '单胎参考'}）
+                    </Text>
+                    <Text className="block text-xs text-gray-500 leading-relaxed">
+                      {item.reference}
+                    </Text>
+                  </View>
+                ))}
+              </View>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
@@ -498,6 +551,53 @@ export function TwinGrowthCalc() {
           <Text className="block text-xs text-gray-500">胎儿2</Text>
         </View>
       </View>
+      {/* 曲线标准选择弹窗（底部弹出） */}
+      <Sheet open={pickerOpen} onOpenChange={setPickerOpen}>
+        <SheetContent
+          side="bottom"
+          className="bg-white rounded-t-2xl p-4"
+          style={{ position: 'fixed', left: 0, right: 0, bottom: 0 }}
+        >
+          <SheetHeader className="mb-3 pr-8">
+            <SheetTitle className="text-base font-semibold text-gray-800">
+              选择曲线标准
+            </SheetTitle>
+          </SheetHeader>
+          <View className="flex flex-col gap-2">
+            {TWIN_GROWTH_STANDARDS.map((item) => {
+              const active = item.key === curve.key
+              return (
+                <View
+                  key={item.key}
+                  className={
+                    active
+                      ? 'flex flex-row items-center justify-between rounded-lg border border-teal-300 bg-teal-50 px-3 py-3'
+                      : 'flex flex-row items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-3'
+                  }
+                  onClick={() => {
+                    setCurveKey(item.key)
+                    setPickerOpen(false)
+                  }}
+                >
+                  <View className="flex flex-col flex-1">
+                    <Text
+                      className={
+                        active
+                          ? 'block text-sm font-semibold text-teal-700'
+                          : 'block text-sm text-gray-800'
+                      }
+                    >
+                      {item.name}
+                    </Text>
+                    <Text className="block text-xs text-gray-400 mt-1">{item.scopeNote}</Text>
+                  </View>
+                  <Text className="block text-xs text-gray-400 ml-2 shrink-0">{item.desc}</Text>
+                </View>
+              )
+            })}
+          </View>
+        </SheetContent>
+      </Sheet>
     </View>
   )
 }
