@@ -278,6 +278,14 @@ export const SUBCALC_CONFIGS: Record<string, SubCalcConfig> = {
     desc: '脐动脉、大脑中动脉、静脉导管与脑-胎盘比评估',
     modes: []
   },
+  // 双胎生长曲线使用专用页面渲染（TwinGrowthCalc），此处仅做路由注册
+  ob_twin: {
+    categoryKey: 'obstetrics',
+    subCategoryKey: 'ob_twin',
+    name: '双胎生长曲线',
+    desc: '中国双胎人群胎儿生长曲线与双胎测量记录评估',
+    modes: []
+  },
 }
 
 // 获取子分类配置

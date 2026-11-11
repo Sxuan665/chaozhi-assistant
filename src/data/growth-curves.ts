@@ -243,7 +243,9 @@ export function percentileOf(
   return normalCdf(zScoreOf(curve, metric, ga, value)) * 100
 }
 
-/** 胎儿体重估算（Hadlock 公式） */
+/** 胎儿体重估算（Hadlock 公式）
+ *  输入单位为 mm（页面测量值），公式内部统一换算为 cm 计算
+ */
 export function estimateFetalWeight(input: {
   bpd?: number
   hc?: number
@@ -252,12 +254,16 @@ export function estimateFetalWeight(input: {
 }): number | null {
   const { bpd, hc, ac, fl } = input
   if (!(ac && ac > 0) || !(fl && fl > 0)) return null
-  if (bpd && hc && bpd > 0 && hc > 0) {
-    const logEw =
-      1.335 - 0.0034 * ac * fl + 0.0316 * bpd + 0.0457 * ac + 0.1623 * fl
+  // Hadlock 公式以 cm 为单位
+  const b = bpd ? bpd / 10 : 0
+  const h = hc ? hc / 10 : 0
+  const a = ac / 10
+  const l = fl / 10
+  if (b > 0 && h > 0) {
+    const logEw = 1.335 - 0.0034 * a * l + 0.0316 * b + 0.0457 * a + 0.1623 * l
     return round0(Math.pow(10, logEw))
   }
-  const logEw = 1.304 + 0.05281 * ac + 0.1938 * fl - 0.004 * ac * fl
+  const logEw = 1.304 + 0.05281 * a + 0.1938 * l - 0.004 * a * l
   return round0(Math.pow(10, logEw))
 }
 
