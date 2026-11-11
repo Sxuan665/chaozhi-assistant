@@ -226,8 +226,30 @@ export function DopplerCalc() {
         )}
       </Card>
 
-      {/* 当前指标曲线 */}
+      {/* 指标曲线 */}
       <Card className="p-4 mb-3">
+        <ScrollView scrollX className="w-full mb-2" showScrollbar={false}>
+          <View className="flex flex-row gap-2">
+            {DOPPLER_METRICS.map((metric) => (
+              <View
+                key={metric.key}
+                className={
+                  metricKey === metric.key
+                    ? 'px-3 py-1 rounded-lg bg-teal-500'
+                    : 'px-3 py-1 rounded-lg bg-gray-100'
+                }
+                onClick={() => setMetricKey(metric.key)}
+              >
+                <Text
+                  className={`block ${metricKey === metric.key ? 'text-white' : 'text-gray-600'}`}
+                  style={{ fontSize: 13 }}
+                >
+                  {metric.shortName}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
         <Text className="block text-sm font-semibold text-gray-800 mb-2">
           {current.shortName} 百分位曲线
         </Text>
@@ -240,59 +262,6 @@ export function DopplerCalc() {
           height={210}
           chartId={`doppler-chart-${current.key}`}
         />
-      </Card>
-
-      {/* 各指标曲线一览 */}
-      <Card className="p-3 mb-3">
-        <Text className="block text-gray-700 font-medium" style={{ fontSize: 12 }}>
-          各指标曲线
-        </Text>
-        <Text className="block text-gray-400" style={{ fontSize: 10 }}>
-          点击卡片可切换上方主图
-        </Text>
-        <View className="flex flex-row flex-wrap mt-1">
-          {DOPPLER_METRICS.map((metric) => {
-            const result = results[metric.key]
-            const lines: ChartLine[] = [
-              { points: sampleCurve(metric, 'p95'), color: '#dc2626', label: '95th' },
-              { points: sampleCurve(metric, 'p50'), color: '#0d9488', label: '50th' },
-              { points: sampleCurve(metric, 'p5'), color: '#2563eb', label: '5th' }
-            ]
-            const markers: ChartMarker[] =
-              result && ga ? [{ ga, value: result.value, color: '#f59e0b' }] : []
-            return (
-              <View
-                key={metric.key}
-                className={
-                  metricKey === metric.key
-                    ? 'w-1/3 pl-1 pr-1 mb-1 rounded bg-teal-50 p-1'
-                    : 'w-1/3 pl-1 pr-1 mb-1 rounded bg-white p-1'
-                }
-                onClick={() => setMetricKey(metric.key)}
-              >
-                <View className="flex flex-row items-center justify-between">
-                  <Text className="block text-gray-700" style={{ fontSize: 10 }}>
-                    {metric.shortName}
-                  </Text>
-                  {result ? (
-                    <Text className="block text-teal-600" style={{ fontSize: 10 }}>
-                      {result.percentile.toFixed(0)}th
-                    </Text>
-                  ) : null}
-                </View>
-                <PercentileChart
-                  lines={lines}
-                  markers={markers}
-                  gaMin={GA_MIN}
-                  gaMax={GA_MAX}
-                  height={52}
-                  compact
-                  chartId={`doppler-mini-${metric.key}`}
-                />
-              </View>
-            )
-          })}
-        </View>
       </Card>
 
       {/* 参考文献 */}
