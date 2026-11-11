@@ -135,7 +135,7 @@ export function PercentileChart({
   for (let g = Math.ceil(gaMin / step) * step; g <= gaMax; g += step) xTicks.push(g)
 
   return (
-    <View id={chartId} className="w-full" style={{ height }}>
+    <View id={chartId} className="relative w-full" style={{ height }}>
       {/* 横向网格线与 Y 轴刻度 */}
       {yTicks.map((tick, i) => (
         <View key={`y${i}`}>

@@ -120,17 +120,18 @@ export function DopplerCalc() {
               key={metric.key}
               className={
                 metricKey === metric.key
-                  ? 'flex-shrink-0 whitespace-nowrap bg-teal-600 rounded-lg px-3 py-2'
-                  : 'flex-shrink-0 whitespace-nowrap bg-gray-100 rounded-lg px-3 py-2'
+                  ? 'flex-shrink-0 whitespace-nowrap bg-teal-500 rounded-lg px-3 py-1'
+                  : 'flex-shrink-0 whitespace-nowrap bg-gray-100 rounded-lg px-3 py-1'
               }
               onClick={() => setMetricKey(metric.key)}
             >
               <Text
                 className={
                   metricKey === metric.key
-                    ? 'block whitespace-nowrap text-xs text-white font-medium'
-                    : 'block whitespace-nowrap text-xs text-gray-600'
+                    ? 'block whitespace-nowrap text-white font-medium'
+                    : 'block whitespace-nowrap text-gray-600'
                 }
+                style={{ fontSize: 13 }}
               >
                 {metric.shortName}
               </Text>
@@ -228,28 +229,6 @@ export function DopplerCalc() {
 
       {/* 指标曲线 */}
       <Card className="p-4 mb-3">
-        <ScrollView scrollX className="w-full mb-2" showScrollbar={false}>
-          <View className="flex flex-row gap-2">
-            {DOPPLER_METRICS.map((metric) => (
-              <View
-                key={metric.key}
-                className={
-                  metricKey === metric.key
-                    ? 'flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-lg bg-teal-500'
-                    : 'flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-lg bg-gray-100'
-                }
-                onClick={() => setMetricKey(metric.key)}
-              >
-                <Text
-                  className={`block whitespace-nowrap ${metricKey === metric.key ? 'text-white' : 'text-gray-600'}`}
-                  style={{ fontSize: 13 }}
-                >
-                  {metric.shortName}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </ScrollView>
         <Text className="block text-sm font-semibold text-gray-800 mb-2">
           {current.shortName} 百分位曲线
         </Text>
