@@ -7,14 +7,17 @@ import { CalcIcon } from '@/components/calc-icon'
 import {
   CALC_CATEGORIES,
   getCalculatorsByCategory,
+  getCalculatorsBySubCategory,
   openCalculator,
+  type CalcCategoryKey,
 } from '@/data/calculators'
 import './index.css'
 
 const ToolsPage = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
+  const [selectedCategory, setSelectedCategory] = useState<CalcCategoryKey | null>(null)
+  const [selectedSubCategory, setSelectedSubCategory] = useState<string | null>(null)
 
-  // 显示分类列表
+  // 第一级：显示分类列表
   if (!selectedCategory) {
     return (
       <ScrollView scrollY className="h-full bg-gray-50">
@@ -51,43 +54,107 @@ const ToolsPage = () => {
     )
   }
 
-  // 显示选中分类的公式列表
   const category = CALC_CATEGORIES.find((c) => c.key === selectedCategory)
-  const calculators = getCalculatorsByCategory(selectedCategory as any)
+
+  // 第二级：显示子分类列表（仅当分类有 subCategories 时）
+  if (category?.subCategories && !selectedSubCategory) {
+    return (
+      <ScrollView scrollY className="h-full bg-gray-50">
+        <View className="p-4">
+          {/* 头部：返回 + 分类标题 */}
+          <View className="flex flex-row items-center gap-2 mb-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSelectedCategory(null)}
+            >
+              <ArrowLeft size={20} color="#374151" />
+            </Button>
+            <View className="flex-1">
+              <Text className="block text-lg font-semibold text-gray-800">{category.name}</Text>
+              <Text className="block text-xs text-gray-400">{category.desc}</Text>
+            </View>
+          </View>
+
+          {/* 子分类卡片列表 */}
+          <View className="flex flex-col gap-2">
+            {category.subCategories.map((sub) => (
+              <Card
+                key={sub.key}
+                className="p-4 flex flex-row items-center gap-3 active:opacity-80"
+                onClick={() => setSelectedSubCategory(sub.key)}
+              >
+                <View className="flex-1 flex flex-col gap-1">
+                  <Text className="block text-sm font-medium text-gray-800">{sub.name}</Text>
+                  {sub.desc && <Text className="block text-xs text-gray-400">{sub.desc}</Text>}
+                </View>
+                <ChevronRight size={16} color="#9ca3af" />
+              </Card>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
+    )
+  }
+
+  // 第三级：显示公式列表
+  const calculators = selectedSubCategory
+    ? getCalculatorsBySubCategory(selectedCategory, selectedSubCategory)
+    : getCalculatorsByCategory(selectedCategory)
+
+  const subCategoryName = selectedSubCategory
+    ? category?.subCategories?.find((s) => s.key === selectedSubCategory)?.name
+    : null
 
   return (
     <ScrollView scrollY className="h-full bg-gray-50">
       <View className="p-4">
-        {/* 头部：返回 + 分类标题 */}
+        {/* 头部：返回 + 标题 */}
         <View className="flex flex-row items-center gap-2 mb-4">
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => setSelectedCategory(null)}
+            onClick={() => {
+              if (selectedSubCategory) {
+                setSelectedSubCategory(null)
+              } else {
+                setSelectedCategory(null)
+              }
+            }}
           >
             <ArrowLeft size={20} color="#374151" />
           </Button>
           <View className="flex-1">
-            <Text className="block text-lg font-semibold text-gray-800">{category?.name}</Text>
-            <Text className="block text-xs text-gray-400">{category?.desc}</Text>
+            <Text className="block text-lg font-semibold text-gray-800">
+              {subCategoryName || category?.name}
+            </Text>
+            <Text className="block text-xs text-gray-400">
+              {subCategoryName ? category?.name : category?.desc}
+            </Text>
           </View>
         </View>
 
         {/* 公式列表 */}
         <View className="flex flex-col gap-2">
-          {calculators.map((item) => (
-            <Card
-              key={item.id}
-              className="p-3 flex flex-row items-center gap-3 active:opacity-80"
-              onClick={() => openCalculator(item.id)}
-            >
-              <View className="flex-1 flex flex-col gap-1">
-                <Text className="block text-sm font-medium text-gray-800">{item.name}</Text>
-                <Text className="block text-xs text-gray-400 leading-relaxed">{item.desc}</Text>
-              </View>
-              <ChevronRight size={16} color="#9ca3af" />
+          {calculators.length === 0 ? (
+            <Card className="p-6 text-center">
+              <Text className="block text-sm text-gray-400">暂无公式，敬请期待</Text>
             </Card>
-          ))}
+          ) : (
+            calculators.map((item) => (
+              <Card
+                key={item.id}
+                className="p-3 flex flex-row items-center gap-3 active:opacity-80"
+                onClick={() => openCalculator(item.id)}
+              >
+                <View className="flex-1 flex flex-col gap-1">
+                  <Text className="block text-sm font-medium text-gray-800">{item.name}</Text>
+                  <Text className="block text-xs text-gray-400 leading-relaxed">{item.desc}</Text>
+                </View>
+                <ChevronRight size={16} color="#9ca3af" />
+              </Card>
+            ))
+          )}
         </View>
       </View>
     </ScrollView>

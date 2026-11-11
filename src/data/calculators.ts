@@ -38,12 +38,21 @@ export type CalcFn = (v: Record<string, any>) => CalcResult[]
 export interface CalculatorDef {
   id: string
   category: string // 对应分类 key
+  subCategory?: string // 可选子分类 key
   name: string
   desc: string
   params: CalcParam[]
   calc: CalcFn
   formula?: string // 公式说明文案
   notice?: string // 注意事项
+}
+
+// 子分类
+export interface CalcSubCategory {
+  key: string
+  name: string
+  icon?: string
+  desc?: string
 }
 
 // 分类
@@ -54,10 +63,26 @@ export interface CalcCategory {
   name: string
   icon: string
   desc: string
+  subCategories?: CalcSubCategory[]
 }
 
 export const CALC_CATEGORIES: CalcCategory[] = [
-  { key: 'obstetrics', name: '产科胎儿', icon: 'Baby', desc: '胎儿体重、孕周、羊水等产科超声常用评估' },
+  {
+    key: 'obstetrics',
+    name: '产科胎儿',
+    icon: 'Baby',
+    desc: '胎儿体重、孕周、羊水等产科超声常用评估',
+    subCategories: [
+      { key: 'ob_ga', name: '预产期及孕周估算', desc: '末次月经、CRL 等孕周评估' },
+      { key: 'ob_growth', name: '胎儿生长及胎儿体重估算', desc: 'Hadlock 等体重估算公式' },
+      { key: 'ob_twin', name: '双胎生长曲线', desc: '双胎妊娠生长评估' },
+      { key: 'ob_doppler', name: '胎儿多普勒血流', desc: '脐动脉、MCA 等血流参数' },
+      { key: 'ob_nt', name: '颈项透明层（NT）', desc: 'NT 测量与风险评估' },
+      { key: 'ob_utapi', name: '孕妇子宫动脉搏动指数（Uta-PI）', desc: '子宫动脉血流评估' },
+      { key: 'ob_bone', name: '胎儿骨骼发育', desc: '股骨长、肱骨长等骨骼评估' },
+      { key: 'ob_amniotic', name: '羊水评估', desc: '羊水指数、最大深度等' },
+    ],
+  },
   { key: 'cardiac', name: '心脏', icon: 'Activity', desc: '左室射血分数、心排量等心脏超声参数' },
   { key: 'vascular', name: '血管血流', icon: 'Waves', desc: '阻力指数、搏动指数、S/D 比值等血流动力学' },
   { key: 'smallparts', name: '小器官', icon: 'Syringe', desc: '甲状腺、肾脏等器官体积估算' },
@@ -97,6 +122,7 @@ export const CALCULATORS: CalculatorDef[] = [
   {
     id: 'fetal-weight',
     category: 'obstetrics',
+    subCategory: 'ob_growth',
     name: '胎儿体重估算 (Hadlock)',
     desc: '根据 BPD / HC / AC / FL 估测胎儿体重，产科常规评估胎儿生长。',
     params: [
@@ -144,6 +170,7 @@ export const CALCULATORS: CalculatorDef[] = [
   {
     id: 'gestational-age',
     category: 'obstetrics',
+    subCategory: 'ob_ga',
     name: '孕周评估 (LMP)',
     desc: '以末次月经计算当前孕周与预产期，孕期保健与超声随访的基础。',
     params: [
@@ -185,6 +212,7 @@ export const CALCULATORS: CalculatorDef[] = [
   {
     id: 'amniotic-fluid',
     category: 'obstetrics',
+    subCategory: 'ob_amniotic',
     name: '羊水指数 AFI',
     desc: '四象限深度之和，评估羊水过多 / 过少，孕期超声常规。',
     params: [
@@ -457,6 +485,11 @@ export const CALCULATORS: CalculatorDef[] = [
 // 按分类取计算器
 export function getCalculatorsByCategory(key: CalcCategoryKey): CalculatorDef[] {
   return CALCULATORS.filter((c) => c.category === key)
+}
+
+// 按子分类取计算器
+export function getCalculatorsBySubCategory(categoryKey: CalcCategoryKey, subCategoryKey: string): CalculatorDef[] {
+  return CALCULATORS.filter((c) => c.category === categoryKey && c.subCategory === subCategoryKey)
 }
 
 export function getCalculator(id: string): CalculatorDef | undefined {
