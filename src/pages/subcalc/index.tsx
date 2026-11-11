@@ -81,13 +81,15 @@ const SubCalcPage = () => {
 
         {/* Tabs 切换计算模式 */}
         <Tabs value={activeMode} onValueChange={setActiveMode}>
-          <TabsList className="w-full mb-4">
-            {config.modes.map((mode) => (
-              <TabsTrigger key={mode.key} value={mode.key} className="flex-1 text-xs">
-                {mode.name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+          <ScrollView scrollX className="mb-4">
+            <TabsList className="w-max flex-nowrap">
+              {config.modes.map((mode) => (
+                <TabsTrigger key={mode.key} value={mode.key} className="text-xs whitespace-nowrap px-3">
+                  {mode.name}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </ScrollView>
 
           {/* 当前模式的计算区域 */}
           {config.modes.map((mode) => (
