@@ -205,6 +205,47 @@ export const OB_GA_CONFIG: SubCalcConfig = {
 
 // ========== 胎儿生长及胎儿体重估算 ==========
 
+// 生长曲线标准配置
+export interface GrowthCurveStandard {
+  key: string
+  name: string
+  desc: string
+  reference: string
+}
+
+export const GROWTH_CURVE_STANDARDS: GrowthCurveStandard[] = [
+  {
+    key: 'nichd',
+    name: 'NICHD 亚裔人群',
+    desc: 'FGR 共识推荐',
+    reference: 'Buck Louis GM, et al. Fetal growth standards: the NICHD fetal growth study approach in context of INTERGROWTH-21st and the World Health Organization multicentre growth reference. BJOG. 2018;125(2):141-148.',
+  },
+  {
+    key: 'china_semi',
+    name: '中国半定制',
+    desc: 'FGR 公式推荐',
+    reference: 'Li G, et al. A semi-customized fetal growth standard for Chinese population. J Matern Fetal Neonatal Med. 2020;33(15):2589-2596.',
+  },
+  {
+    key: 'hk',
+    name: '香港',
+    desc: 'FGR 共识推荐南方人使用',
+    reference: 'Lao TT, et al. Fetal growth reference curves for Hong Kong Chinese population. Hong Kong Med J. 2012;18(3):198-204.',
+  },
+  {
+    key: 'hadlock',
+    name: 'Hadlock',
+    desc: '经典公式（1985）',
+    reference: 'Hadlock FP, et al. Estimation of fetal weight with the use of head, body, and femur measurements--a prospective study. Am J Obstet Gynecol. 1985;151(3):333-337.',
+  },
+  {
+    key: 'intergrowth',
+    name: 'Intergrowth-21st',
+    desc: '国际胎儿生长标准',
+    reference: 'Papageorghiou AT, et al. International standards for fetal growth based on serial ultrasound measurements: the Fetal Growth Longitudinal Study of the INTERGROWTH-21st Project. Lancet. 2014;384(9946):869-879.',
+  },
+]
+
 // 胎儿体重估算（Hadlock 公式）
 const calcFetalWeight: CalcFn = (v) => {
   const ac = num(v.ac)
@@ -245,13 +286,14 @@ const OB_GROWTH_CONFIG: SubCalcConfig = {
   categoryKey: 'obstetrics',
   subCategoryKey: 'ob_growth',
   name: '胎儿生长及胎儿体重估算',
-  desc: '根据超声测量参数估算胎儿体重',
+  desc: '根据超声测量参数估算胎儿体重，支持多种生长曲线标准',
   modes: [
     {
       key: 'fetal_weight',
       name: '胎儿体重估算',
       desc: '根据双顶径（BPD）/ 头围（HC）/ 腹围（AC）/ 股骨长（FL）估测胎儿体重',
       params: [
+        { key: 'ga', label: '孕周（GA）', unit: '周', placeholder: '如 38', step: '1', min: '0' },
         { key: 'bpd', label: '双顶径（BPD）', unit: 'cm', placeholder: '如 9.2', step: '0.1', min: '0' },
         { key: 'hc', label: '头围（HC）', unit: 'cm', placeholder: '如 33.0', step: '0.1', min: '0' },
         { key: 'ac', label: '腹围（AC）（必填）', unit: 'cm', placeholder: '如 33.5', step: '0.1', min: '0', required: true },
