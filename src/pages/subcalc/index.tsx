@@ -11,6 +11,7 @@ import { GrowthCalc } from '@/components/growth-calc'
 import { DopplerCalc } from '@/components/doppler-calc'
 import { TwinGrowthCalc } from '@/components/twin-growth-calc'
 import { NtCalc } from '@/components/nt-calc'
+import { UtaPiCalc } from '@/components/uta-pi-calc'
 import { getSubCalcConfig } from '@/data/subcalc-modes'
 import { GROWTH_CURVE_STANDARDS } from '@/data/growth-curves'
 import './index.css'
@@ -30,6 +31,7 @@ const SubCalcPage = () => {
   const isDopplerPage = subCategoryKey === 'ob_doppler'
   const isTwinPage = subCategoryKey === 'ob_twin'
   const isNtPage = subCategoryKey === 'ob_nt'
+  const isUtaPiPage = subCategoryKey === 'ob_utapi'
 
   if (!config) {
     return (
@@ -98,6 +100,8 @@ const SubCalcPage = () => {
           <TwinGrowthCalc />
         ) : isNtPage ? (
           <NtCalc />
+        ) : isUtaPiPage ? (
+          <UtaPiCalc />
         ) : (
           <>
         {/* Tabs 切换计算模式 */}

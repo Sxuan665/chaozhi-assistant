@@ -294,6 +294,14 @@ export const SUBCALC_CONFIGS: Record<string, SubCalcConfig> = {
     desc: 'NT 测量值对应百分位评估与 CRL 参考曲线',
     modes: []
   },
+  // 子宫动脉搏动指数使用专用页面渲染（UtaPiCalc），此处仅做路由注册
+  ob_utapi: {
+    categoryKey: 'obstetrics',
+    subCategoryKey: 'ob_utapi',
+    name: '孕妇子宫动脉搏动指数（Uta-PI）',
+    desc: '子宫动脉平均搏动指数孕周参考范围与百分位评估',
+    modes: []
+  },
 }
 
 // 获取子分类配置
