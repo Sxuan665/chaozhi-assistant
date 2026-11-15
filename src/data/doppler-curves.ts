@@ -32,8 +32,8 @@ export interface DopplerMetricDef {
   reference: string
   /** MoM（倍中位数）判读说明，未配置时仅展示 MoM 数值 */
   momNote?: string
-  /** 与 MoM 相关的补充文献 */
-  momReference?: string
+  /** 与 MoM 计算相关的补充文献（页面参考文献按文献逐条去重） */
+  momReferences?: string[]
   judge: (percentile: number) => { level: DopplerJudgeLevel; text: string }
 }
 
@@ -134,8 +134,9 @@ export const DOPPLER_METRICS: DopplerMetricDef[] = [
       'Mari G, et al. Doppler ultrasonography in the fetal brain: the fetal cerebral circulation. Placenta, 2007, 28(Suppl A): S6-S13.',
     momNote:
       'MoM（Multiple of the Median，倍中位数）＝ 实测 PI ÷ 该孕周中位值，可校正孕周与人群差异：MoM > 1.0（尤其 > 1.5）提示颅内阻力增高、脑过度保护，与胎儿生长受限及宫内缺氧相关；MoM < 1.0 提示颅内阻力降低。',
-    momReference:
-      'Cuneo CU, et al. Reference ranges for blood flow indices of the fetal middle cerebral artery in the third trimester. Ultrasound Obstet Gynecol, 2008, 32(3): 328-332. ｜ Gordijn SJ, et al. Practice guidelines for the use of Doppler ultrasonography in obstetrics. Ultrasound Obstet Gynecol, 2003, 22(2): 89-97.',
+    momReferences: [
+      'Cuneo CU, et al. Reference ranges for blood flow indices of the fetal middle cerebral artery in the third trimester. Ultrasound Obstet Gynecol, 2008, 32(3): 328-332.'
+    ],
     judge: (p) => {
       if (p >= 95) return { level: 'alert', text: '高于 95 百分位，提示脑过度灌注，可能存在宫内缺氧' }
       if (p >= 90) return { level: 'warn', text: '接近 95 百分位，建议结合静脉导管与胎心监护评估' }
@@ -162,8 +163,9 @@ export const DOPPLER_METRICS: DopplerMetricDef[] = [
       'Mari G, et al. Doppler ultrasonography in the fetal brain: the fetal cerebral circulation. Placenta, 2007, 28(Suppl A): S6-S13.',
     momNote:
       'MoM（Multiple of the Median，倍中位数）＝ 实测 PSV ÷ 该孕周中位值，可校正孕周与人群差异：MoM > 1.0（尤其 > 1.5）提示脑过度保护（脑血管扩张、脑血流量重新分布），与胎儿生长受限、宫内缺氧相关，是 FGR 评估中常用的参考指标；MoM < 1.0 提示颅内血流量偏低。',
-    momReference:
-      'Wesolowski SM, et al. Reference ranges for fetal middle cerebral artery peak systolic velocity in healthy singleton pregnancies: a systematic review and meta-analysis. Ultrasound Obstet Gynecol, 2020, 55(5): 733-739. ｜ Mari G, et al. Doppler ultrasonography in the fetal brain: the fetal cerebral circulation. Placenta, 2007, 28(Suppl A): S6-S13. ｜ Gordijn SJ, et al. Practice guidelines for the use of Doppler ultrasonography in obstetrics. Ultrasound Obstet Gynecol, 2003, 22(2): 89-97.',
+    momReferences: [
+      'Wesolowski SM, et al. Reference ranges for fetal middle cerebral artery peak systolic velocity in healthy singleton pregnancies: a systematic review and meta-analysis. Ultrasound Obstet Gynecol, 2020, 55(5): 733-739.'
+    ],
     judge: (p) => {
       if (p >= 95) return { level: 'alert', text: '高于 95 百分位，提示脑过度灌注，可能存在宫内缺氧' }
       if (p >= 90) return { level: 'warn', text: '接近 95 百分位，建议结合脑-胎盘比评估' }

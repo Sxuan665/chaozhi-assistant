@@ -84,11 +84,21 @@ export function DopplerCalc() {
   const currentMarkers: ChartMarker[] =
     currentResult && ga ? [{ ga, value: currentResult.value, color: '#f59e0b' }] : []
 
-  const references = Array.from(
-    new Set(
-      DOPPLER_METRICS.flatMap((m) => [m.reference, m.momReference].filter(Boolean) as string[])
-    )
-  )
+  // 参考文献：各指标曲线数据来源 + MoM 计算所用文献，按文献逐条去重并标注适用指标
+  const referenceList: { text: string; usage: string }[] = []
+  const usageMap = new Map<string, string[]>()
+  const collect = (ref: string, metricName: string) => {
+    const list = usageMap.get(ref) || []
+    if (!list.includes(metricName)) list.push(metricName)
+    usageMap.set(ref, list)
+  }
+  DOPPLER_METRICS.forEach((m) => {
+    collect(m.reference, m.name)
+    ;(m.momReferences || []).forEach((ref) => collect(ref, `${m.name}（MoM 判读）`))
+  })
+  usageMap.forEach((usage, text) => {
+    referenceList.push({ text, usage: usage.join('、') })
+  })
 
   return (
     <View>
@@ -274,13 +284,18 @@ export function DopplerCalc() {
         />
       </Card>
 
-      {/* 参考文献 */}
+      {/* 参考文献：逐条去重，并标注适用指标 */}
       <Card className="p-4 mb-4">
         <Text className="block text-sm font-semibold text-gray-800 mb-2">参考文献</Text>
-        {references.map((ref, i) => (
-          <Text key={i} className="block text-xs text-gray-500 mb-1 leading-relaxed">
-            {i + 1}. {ref}
-          </Text>
+        {referenceList.map((item, i) => (
+          <View key={i} className="mb-2">
+            <Text className="block text-xs text-gray-500 mb-1 leading-relaxed">
+              {i + 1}. {item.text}
+            </Text>
+            <Text className="block text-xs text-gray-400 leading-relaxed">
+              用于：{item.usage}
+            </Text>
+          </View>
         ))}
       </Card>
     </View>

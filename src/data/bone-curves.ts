@@ -9,7 +9,7 @@
  *      中华医学超声杂志(电子版). 2025;22(4):289-294. 转引常用孕周中位数）
  * 2. 股骨长(FL)：Hadlock FP, et al. Am J Obstet Gynecol. 1985;151(3):333-337.（与本项目其他生长曲线页一致）
  *
- * 建模方法（参考 Altman & Chitty 的图表方法学与 Royston-Wright 幂变换思路）：
+ * 建模方法：
  *   - 各孕周测量值呈右偏，模型采用对数正态分布
  *   - 中位数按上表锚点线性插值，孕周外按端点斜率外推
  *   - 变异系数（CV）随孕周线性递减：早期 12% → 晚期 7%，反映长骨测量随孕周增大而变异度下降
@@ -172,12 +172,27 @@ export const BONE_PERCENTILE_LEVELS: {
   { label: '97th', z: 1.8808, color: '#dc2626' },
 ]
 
-export const BONE_REFERENCES: string[] = [
-  'Chitty LS, Altman DG. Charts of fetal size: limb bones. BJOG. 2002;109(8):919-929.',
-  '中华预防医学会出生缺陷预防与控制专业委员会产前超声诊断学组, 中华医学会超声医学分会妇产学组. 胎儿生物学参数超声参考值专家共识——肱骨长、桡骨长、尺骨长、胫骨长、腓骨长、足长. 中华医学超声杂志(电子版). 2025;22(4):289-294.',
-  'Hadlock FP, et al. Estimation of fetal weight with the use of head, body, and femur measurements. Am J Obstet Gynecol. 1985;151(3):333-337.',
-  'Altman DG, Chitty LS. Charts of fetal size. 1: Methodology. Br J Obstet Gynaecol. 1994;101:29-34.',
-  'Royston P, Wright EM. How to construct normal ranges for fetal variables. Ultrasound Obstet Gynecol. 1998;11:30-38.',
+/** 页面参考文献：仅列出直接提供本页所用数值/参考范围的来源 */
+export interface BoneReference {
+  /** 该文献在本页的用途 */
+  label: string
+  /** 文献出处 */
+  text: string
+}
+
+export const BONE_REFERENCES: BoneReference[] = [
+  {
+    label: '肱骨长、桡骨长、尺骨长、胫骨长、腓骨长、足长孕周中位数',
+    text: 'Chitty LS, Altman DG. Charts of fetal size: limb bones. BJOG. 2002;109(8):919-929.'
+  },
+  {
+    label: '国内常用孕周中位数（转引自上条 Chitty 2002）',
+    text: '中华预防医学会出生缺陷预防与控制专业委员会产前超声诊断学组, 中华医学会超声医学分会妇产学组. 胎儿生物学参数超声参考值专家共识——肱骨长、桡骨长、尺骨长、胫骨长、腓骨长、足长. 中华医学超声杂志(电子版). 2025;22(4):289-294.'
+  },
+  {
+    label: '股骨长孕周中位数',
+    text: 'Hadlock FP, et al. Estimation of fetal weight with the use of head, body, and femur measurements. Am J Obstet Gynecol. 1985;151(3):333-337.'
+  },
 ]
 
 export const BONE_MODEL_NOTE =

@@ -410,12 +410,14 @@ export function BoneGrowthCalc() {
             <AccordionTrigger className="text-sm text-gray-700">参考文献</AccordionTrigger>
             <AccordionContent>
               {BONE_REFERENCES.map((ref, index) => (
-                <Text
-                  key={`ref-${index}`}
-                  className="block text-xs text-gray-500 leading-relaxed mb-1"
-                >
-                  {index + 1}. {ref}
-                </Text>
+                <View key={`ref-${index}`} className="mb-2">
+                  <Text className="block text-xs text-gray-500 leading-relaxed">
+                    {index + 1}. {ref.text}
+                  </Text>
+                  <Text className="block text-xs text-gray-400 leading-relaxed">
+                    用途：{ref.label}
+                  </Text>
+                </View>
               ))}
             </AccordionContent>
           </AccordionItem>
