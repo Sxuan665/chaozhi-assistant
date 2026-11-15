@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { GrowthCalc } from '@/components/growth-calc'
 import { DopplerCalc } from '@/components/doppler-calc'
 import { TwinGrowthCalc } from '@/components/twin-growth-calc'
+import { NtCalc } from '@/components/nt-calc'
 import { getSubCalcConfig } from '@/data/subcalc-modes'
 import { GROWTH_CURVE_STANDARDS } from '@/data/growth-curves'
 import './index.css'
@@ -28,6 +29,7 @@ const SubCalcPage = () => {
   const isGrowthPage = subCategoryKey === 'ob_growth'
   const isDopplerPage = subCategoryKey === 'ob_doppler'
   const isTwinPage = subCategoryKey === 'ob_twin'
+  const isNtPage = subCategoryKey === 'ob_nt'
 
   if (!config) {
     return (
@@ -94,6 +96,8 @@ const SubCalcPage = () => {
           <DopplerCalc />
         ) : isTwinPage ? (
           <TwinGrowthCalc />
+        ) : isNtPage ? (
+          <NtCalc />
         ) : (
           <>
         {/* Tabs 切换计算模式 */}

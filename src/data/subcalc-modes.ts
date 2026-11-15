@@ -286,6 +286,14 @@ export const SUBCALC_CONFIGS: Record<string, SubCalcConfig> = {
     desc: '中国双胎人群胎儿生长曲线与双胎测量记录评估',
     modes: []
   },
+  // 颈项透明层使用专用页面渲染（NtCalc），此处仅做路由注册
+  ob_nt: {
+    categoryKey: 'obstetrics',
+    subCategoryKey: 'ob_nt',
+    name: '颈项透明层（NT）',
+    desc: 'NT 测量值对应百分位评估与 CRL 参考曲线',
+    modes: []
+  },
 }
 
 // 获取子分类配置
