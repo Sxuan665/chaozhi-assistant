@@ -16,10 +16,10 @@ interface NtChartProps {
 }
 
 const CHART_HEIGHT = 250
-const AXIS_LEFT = 40
-const AXIS_BOTTOM = 24
+const AXIS_LEFT = 44
+const AXIS_BOTTOM = 38
 const AXIS_TOP = 12
-const AXIS_RIGHT = 10
+const AXIS_RIGHT = 12
 
 const NT_MAX = 4
 
@@ -85,8 +85,9 @@ export function NtChart({ curve, point }: NtChartProps) {
     AXIS_LEFT + ((crl - NT_CRL_MIN) / (NT_CRL_MAX - NT_CRL_MIN)) * plotWidth
   const toY = (nt: number) => AXIS_TOP + (1 - nt / NT_MAX) * plotHeight
 
+  // 横轴刻度：每 5mm 一档，避免标签相互重叠
   const crlTicks: number[] = []
-  for (let crl = NT_CRL_MIN; crl < NT_CRL_MAX; crl += 2) crlTicks.push(crl)
+  for (let crl = NT_CRL_MIN; crl <= NT_CRL_MAX; crl += 5) crlTicks.push(crl)
 
   const ntTicks = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4]
 
@@ -101,7 +102,7 @@ export function NtChart({ curve, point }: NtChartProps) {
   return (
     <View>
       {/* 图例 */}
-      <View className="flex flex-row flex-wrap items-center justify-center gap-3 mb-2">
+      <View className="flex flex-row flex-wrap items-center justify-center gap-3 mb-1">
         {LEVELS.map((level) => (
           <View key={level.label} className="flex flex-row items-center gap-1">
             <View
@@ -111,6 +112,11 @@ export function NtChart({ curve, point }: NtChartProps) {
             <Text className="text-xs text-gray-500">{level.label}</Text>
           </View>
         ))}
+      </View>
+
+      {/* 纵轴单位说明（独立一行，避免与刻度数字重叠） */}
+      <View className="flex flex-row items-center justify-end">
+        <Text className="text-xs text-gray-400">纵轴：NT (mm)</Text>
       </View>
 
       {/* 图表区域 */}
@@ -135,11 +141,11 @@ export function NtChart({ curve, point }: NtChartProps) {
                 }}
               />
               <Text
-                className="absolute text-xs text-gray-400"
+                className="absolute text-xs text-gray-500"
                 style={{
                   left: 0,
-                  top: y - 8,
-                  width: AXIS_LEFT - 4,
+                  top: y - 7,
+                  width: AXIS_LEFT - 8,
                   textAlign: 'right',
                 }}
               >
@@ -153,7 +159,7 @@ export function NtChart({ curve, point }: NtChartProps) {
         {crlTicks.map((crl) => (
           <Text
             key={`x-${crl}`}
-            className="absolute text-xs text-gray-400"
+            className="absolute text-xs text-gray-500"
             style={{
               left: toX(crl) - 12,
               top: CHART_HEIGHT - AXIS_BOTTOM + 4,
@@ -164,17 +170,18 @@ export function NtChart({ curve, point }: NtChartProps) {
             {crl}
           </Text>
         ))}
+
+        {/* X 轴单位（单独一行，位于刻度下方） */}
         <Text
           className="absolute text-xs text-gray-400"
-          style={{ left: AXIS_LEFT, top: CHART_HEIGHT - AXIS_BOTTOM + 4, width: 80 }}
+          style={{
+            left: AXIS_LEFT,
+            top: CHART_HEIGHT - AXIS_BOTTOM + 20,
+            width: plotWidth,
+            textAlign: 'center',
+          }}
         >
-          单位：mm
-        </Text>
-        <Text
-          className="absolute text-xs text-gray-400"
-          style={{ left: 0, top: 0, width: AXIS_LEFT - 4, textAlign: 'right' }}
-        >
-          单位：mm
+          横轴：CRL (mm)
         </Text>
 
         {/* 百分位曲线 */}
