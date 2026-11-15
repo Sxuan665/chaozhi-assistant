@@ -302,6 +302,14 @@ export const SUBCALC_CONFIGS: Record<string, SubCalcConfig> = {
     desc: '子宫动脉平均搏动指数孕周参考范围与百分位评估',
     modes: []
   },
+  // 胎儿骨骼发育使用专用页面渲染（BoneGrowthCalc），此处仅做路由注册
+  ob_bone: {
+    categoryKey: 'obstetrics',
+    subCategoryKey: 'ob_bone',
+    name: '胎儿骨骼发育',
+    desc: '股骨长、肱骨长等胎儿骨长测量与孕周百分位评估',
+    modes: []
+  },
 }
 
 // 获取子分类配置
