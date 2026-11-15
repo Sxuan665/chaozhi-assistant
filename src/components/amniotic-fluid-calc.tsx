@@ -1,5 +1,6 @@
 import { View, Text } from '@tarojs/components'
 import * as React from 'react'
+import Taro from '@tarojs/taro'
 import { Trash2 } from 'lucide-react-taro'
 
 import {
@@ -73,11 +74,13 @@ export function AmnioticFluidCalc() {
   const dvpValue = toNumber(dvp)
   const afiValue = toNumber(afi)
 
+  /** 清空所有已录入的数据（孕周、最大羊水深度与羊水指数） */
   const handleClear = () => {
     setWeeks('')
     setDays('')
     setDvp('')
     setAfi('')
+    Taro.showToast({ title: '已清空输入', icon: 'none' })
   }
 
   const metricValue = (metric: AmnioticMetricKey) =>
@@ -232,12 +235,8 @@ export function AmnioticFluidCalc() {
           </View>
           <Text className="block text-xs text-gray-400 ml-2 shrink-0">天</Text>
           <View className="ml-auto pl-2">
-            <Button
-              size="icon"
-              className="rounded-full bg-teal-600 border-teal-600"
-              onClick={handleClear}
-            >
-              <Trash2 size={16} color="#ffffff" />
+            <Button variant="ghost" size="icon" onClick={handleClear}>
+              <Trash2 size={18} color="#dc2626" />
             </Button>
           </View>
         </View>

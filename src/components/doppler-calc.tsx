@@ -1,6 +1,8 @@
 import { View, Text } from '@tarojs/components'
 import * as React from 'react'
+import { Trash2 } from 'lucide-react-taro'
 
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { PercentileChart, type ChartLine, type ChartMarker } from '@/components/percentile-chart'
@@ -49,6 +51,13 @@ export function DopplerCalc() {
       ...prev,
       [metric]: { ...(prev[metric] || {}), [param]: value }
     }))
+  }
+
+  /** 清空所有已录入的数据（孕周与各指标测量值） */
+  const handleClear = () => {
+    setWeeks('')
+    setDays('')
+    setInputs({})
   }
 
   /** 计算所有指标的结果 */
@@ -129,6 +138,11 @@ export function DopplerCalc() {
           ) : (
             <Text className="block text-xs text-gray-400 ml-auto">请输入孕周</Text>
           )}
+          <View className="ml-2">
+            <Button variant="ghost" size="icon" onClick={handleClear}>
+              <Trash2 size={18} color="#dc2626" />
+            </Button>
+          </View>
         </View>
       </Card>
 

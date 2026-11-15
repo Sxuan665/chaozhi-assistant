@@ -1,6 +1,7 @@
 import { View, Text, ScrollView } from '@tarojs/components'
 import * as React from 'react'
 import Taro from '@tarojs/taro'
+import { Trash2 } from 'lucide-react-taro'
 
 import { GrowthChart } from '@/components/growth-chart'
 import { Button } from '@/components/ui/button'
@@ -122,6 +123,15 @@ export function GrowthCalc() {
     persist(records.filter((_, i) => i !== index))
   }
 
+  /** 清空所有已录入的数据（孕周、测量值与测量记录） */
+  const handleClear = () => {
+    setWeeks('')
+    setDays('')
+    setValues(EMPTY_VALUES)
+    persist([])
+    showHint('已清空输入与测量记录')
+  }
+
   const renderResult = (metric: GrowthMetric) => {
     const value = toNumber(values[metric])
     if (!ga || !value) return '--'
@@ -176,6 +186,11 @@ export function GrowthCalc() {
             />
           </View>
           <Text className="text-xs text-gray-400 ml-2">天</Text>
+          <View className="ml-auto">
+            <Button variant="ghost" size="icon" onClick={handleClear}>
+              <Trash2 size={18} color="#dc2626" />
+            </Button>
+          </View>
         </View>
 
         {/* 百分位 / Z-Score 切换 */}

@@ -91,10 +91,13 @@ export function BoneGrowthCalc() {
     setValues((prev) => ({ ...prev, [key]: raw }))
   }
 
+  /** 清空所有已录入的数据（孕周、各骨长测量值与测量记录） */
   const handleClear = () => {
     setWeeks('')
     setDays('')
     setValues(EMPTY_VALUES)
+    persist([])
+    Taro.showToast({ title: '已清空输入与测量记录', icon: 'none' })
   }
 
   const handleRecord = () => {
@@ -191,8 +194,8 @@ export function BoneGrowthCalc() {
           </View>
           <Text className="block text-xs text-gray-400 ml-2 shrink-0">天</Text>
           <View className="ml-auto pl-2">
-            <Button variant="outline" size="icon" onClick={handleClear}>
-              <Trash2 size={16} color="#dc2626" />
+            <Button variant="ghost" size="icon" onClick={handleClear}>
+              <Trash2 size={18} color="#dc2626" />
             </Button>
           </View>
         </View>
