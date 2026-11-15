@@ -86,7 +86,7 @@ export function NtCalc() {
       {/* 输入区 */}
       <Card className="p-4">
         <View className="flex flex-row items-center gap-2 mb-3">
-          <Text className="block text-base text-gray-700 flex-1">头臀径(CRL)测量值：</Text>
+          <Text className="block text-sm text-gray-700 flex-1">头臀径(CRL)测量值：</Text>
           <View className="w-24">
             <Input
               type="digit"
@@ -96,13 +96,13 @@ export function NtCalc() {
               onInput={(e) => setCrl(e.detail.value)}
             />
           </View>
-          <Text className="block text-base text-gray-700 w-8 shrink-0">mm</Text>
+          <Text className="block text-xs text-gray-400 w-8 shrink-0">mm</Text>
           <Button variant="ghost" size="icon" onClick={handleClear}>
             <Trash2 size={18} color="#dc2626" />
           </Button>
         </View>
         <View className="flex flex-row items-center gap-2">
-          <Text className="block text-base text-gray-700 flex-1">NT测量值：</Text>
+          <Text className="block text-sm text-gray-700 flex-1">NT测量值：</Text>
           <View className="w-24">
             <Input
               type="digit"
@@ -112,7 +112,7 @@ export function NtCalc() {
               onInput={(e) => setNt(e.detail.value)}
             />
           </View>
-          <Text className="block text-base text-gray-700 w-8 shrink-0">mm</Text>
+          <Text className="block text-xs text-gray-400 w-8 shrink-0">mm</Text>
         </View>
         {!hasCrl && crl !== '' && (
           <Text className="block text-xs text-red-500 mt-2">
@@ -124,56 +124,56 @@ export function NtCalc() {
       {/* 结果卡片 */}
       <Card className="p-4 shadow-sm">
         <View className="flex flex-row items-center justify-center gap-2">
-          <Text className="block text-base text-gray-800">NT测量值对应百分位点：</Text>
+          <Text className="block text-xs text-gray-500">NT测量值对应百分位点：</Text>
           <Text
             className={
               isAbnormal
-                ? 'block text-2xl font-semibold text-red-600'
-                : 'block text-2xl font-semibold text-teal-600'
+                ? 'block text-2xl font-bold text-red-600'
+                : 'block text-2xl font-bold text-teal-700'
             }
           >
             {percentile === null ? '0' : percentile.toFixed(1)}
           </Text>
-          <Text className="block text-base text-gray-800">%</Text>
+          <Text className="block text-xs text-gray-500">%</Text>
         </View>
 
-        <Text className="block text-center text-base text-blue-600 mt-4">- CRL对应 -</Text>
+        <Text className="block text-center text-sm font-semibold text-blue-600 mt-4">- CRL对应 -</Text>
 
         <View className="flex flex-col gap-2 mt-3">
           <View className="flex flex-row items-center justify-center gap-2">
-            <Text className="block text-base text-gray-800 w-40 text-right">CRL对应孕周：</Text>
-            <Text className="block text-lg font-semibold text-blue-600 w-24 text-center">
+            <Text className="block text-xs text-gray-500 w-40 text-right">CRL对应孕周：</Text>
+            <Text className="block text-sm font-medium text-gray-700 w-24 text-center">
               {hasCrl ? crlToGaText(crlNum) : '—'}
             </Text>
-            <Text className="block text-base text-gray-800 w-8 shrink-0" />
+            <Text className="block text-xs text-gray-400 w-8 shrink-0" />
           </View>
           <View className="flex flex-row items-center justify-center gap-2">
-            <Text className="block text-base text-gray-800 w-40 text-right">NT第50百分位数：</Text>
-            <Text className="block text-xl font-semibold text-blue-600 w-24 text-center">
+            <Text className="block text-xs text-gray-500 w-40 text-right">NT第50百分位数：</Text>
+            <Text className="block text-sm font-medium text-gray-700 w-24 text-center">
               {formatMm(refValues ? refValues.p50 : null)}
             </Text>
-            <Text className="block text-base text-gray-800 w-8 shrink-0">mm</Text>
+            <Text className="block text-xs text-gray-400 w-8 shrink-0">mm</Text>
           </View>
           <View className="flex flex-row items-center justify-center gap-2">
-            <Text className="block text-base text-gray-800 w-40 text-right">NT第95百分位数：</Text>
-            <Text className="block text-xl font-semibold text-blue-600 w-24 text-center">
+            <Text className="block text-xs text-gray-500 w-40 text-right">NT第95百分位数：</Text>
+            <Text className="block text-sm font-medium text-gray-700 w-24 text-center">
               {formatMm(refValues ? refValues.p95 : null)}
             </Text>
-            <Text className="block text-base text-gray-800 w-8 shrink-0">mm</Text>
+            <Text className="block text-xs text-gray-400 w-8 shrink-0">mm</Text>
           </View>
           <View className="flex flex-row items-center justify-center gap-2">
-            <Text className="block text-base text-gray-800 w-40 text-right">NT第99百分位数：</Text>
-            <Text className="block text-xl font-semibold text-blue-600 w-24 text-center">
+            <Text className="block text-xs text-gray-500 w-40 text-right">NT第99百分位数：</Text>
+            <Text className="block text-sm font-medium text-gray-700 w-24 text-center">
               {formatMm(refValues ? refValues.p99 : null)}
             </Text>
-            <Text className="block text-base text-gray-800 w-8 shrink-0">mm</Text>
+            <Text className="block text-xs text-gray-400 w-8 shrink-0">mm</Text>
           </View>
         </View>
       </Card>
 
       {/* 提示 */}
       <View className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-        <Text className="block text-sm text-orange-600 leading-relaxed">
+        <Text className="block text-xs text-orange-600 leading-relaxed">
           注：当NT值≥95th百分位数时，建议至产前诊断中心或胎儿医学中心咨询。
         </Text>
         <Text className="block text-xs text-amber-700 mt-1 leading-relaxed">
@@ -183,7 +183,7 @@ export function NtCalc() {
 
       {/* NT 曲线 */}
       <Card className="p-4">
-        <Text className="block text-center text-base text-gray-600 mb-2">NT曲线</Text>
+        <Text className="block text-center text-sm font-semibold text-gray-700 mb-2">NT曲线</Text>
         <NtChart
           curve={curve}
           point={hasCrl && hasNt ? { crl: crlNum, nt: ntNum } : undefined}
