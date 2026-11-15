@@ -114,8 +114,8 @@ export function NtChart({ curve, point }: NtChartProps) {
         ))}
       </View>
 
-      {/* 纵轴单位说明（独立一行，避免与刻度数字重叠） */}
-      <View className="flex flex-row items-center justify-end">
+      {/* 纵轴单位说明（独立一行，左对齐，避免与刻度数字重叠） */}
+      <View className="flex flex-row items-center justify-start">
         <Text className="text-xs text-gray-400">纵轴：NT (mm)</Text>
       </View>
 
