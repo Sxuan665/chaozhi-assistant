@@ -22,15 +22,18 @@ import {
 } from '@/components/ui/sheet'
 import {
   GROWTH_METRICS,
+  type EfwBasis,
+  type EfwEstimate,
   type GrowthMetric,
   type GrowthRecord,
+  efwBasisLabel,
   percentileOf,
   zScoreOf,
 } from '@/data/growth-curves'
 import {
   TWIN_GROWTH_NOTE,
   TWIN_GROWTH_STANDARDS,
-  estimateTwinFetalWeight,
+  estimateTwinFetalWeightDetailed,
   getTwinCurve,
 } from '@/data/twin-curves'
 
@@ -107,7 +110,39 @@ export function TwinGrowthCalc() {
   // 孕周统一使用「周」（可含小数），与曲线表、图表横轴保持一致
   const ga = toNumber(weeks) + toNumber(days) / 7
 
-  // 填写腹围与股骨长后自动估算两个胎儿的体重（双胎校正公式）
+  /**
+   * 各胎体重换算结果：优先使用所选标准对应的基准方程，
+   * 测量项不足时退到测量项最全的可用方程，并记录实际所用方程。
+   */
+  const efwDetails = React.useMemo(() => {
+    const map: Record<Fetus, EfwEstimate | null> = { 1: null, 2: null }
+    const twins: Fetus[] = [1, 2]
+    twins.forEach((f) => {
+      map[f] = estimateTwinFetalWeightDetailed(
+        {
+          bpd: toNumber(values[f].bpd),
+          hc: toNumber(values[f].hc),
+          ac: toNumber(values[f].ac),
+          fl: toNumber(values[f].fl)
+        },
+        curve.efwBasis
+      )
+    })
+    return map
+  }, [values, curve.efwBasis])
+
+  /** 实际用于换算的方程（两胎口径可能不同，去重展示） */
+  const efwBasisUsed = React.useMemo(() => {
+    const list: EfwBasis[] = []
+    const twins: Fetus[] = [1, 2]
+    twins.forEach((f) => {
+      const basis = efwDetails[f]?.basis
+      if (basis && !list.includes(basis)) list.push(basis)
+    })
+    return list
+  }, [efwDetails])
+
+  // 填写腹围与股骨长后自动估算两个胎儿的体重
   React.useEffect(() => {
     setValues((prev) => {
       let changed = false
@@ -115,16 +150,8 @@ export function TwinGrowthCalc() {
       const twins: Fetus[] = [1, 2]
       twins.forEach((f) => {
         if (efwMode[f] !== 'auto') return
-        const efw = estimateTwinFetalWeight(
-          {
-            bpd: toNumber(next[f].bpd),
-            hc: toNumber(next[f].hc),
-            ac: toNumber(next[f].ac),
-            fl: toNumber(next[f].fl)
-          },
-          curve.efwBasis
-        )
-        const text = efw ? String(efw) : ''
+        const detail = efwDetails[f]
+        const text = detail ? String(detail.grams) : ''
         if (text !== next[f].efw) {
           next[f] = { ...next[f], efw: text }
           changed = true
@@ -132,7 +159,7 @@ export function TwinGrowthCalc() {
       })
       return changed ? next : prev
     })
-  }, [values, efwMode, curve.efwBasis])
+  }, [efwDetails, efwMode])
 
   const setValue = (f: Fetus, key: GrowthMetric, raw: string) => {
     setValues((prev) => ({ ...prev, [f]: { ...prev[f], [key]: raw } }))
@@ -242,6 +269,16 @@ export function TwinGrowthCalc() {
           </Text>
         </View>
         <Text className="block text-xs text-amber-700 mt-1">{curve.scopeNote}</Text>
+        {efwBasisUsed.length > 0 && (
+          <Text className="block text-xs text-amber-700 mt-1">
+            体重按「{efwBasisUsed.map(efwBasisLabel).join(' / ')}」换算，与本标准百分位表同源
+          </Text>
+        )}
+        {efwBasisUsed.some((b) => b !== curve.efwBasis) && (
+          <Text className="block text-xs text-amber-600 mt-1">
+            当前测量项不足以使用本标准基准公式（{efwBasisLabel(curve.efwBasis)}），已按实际可用方程换算
+          </Text>
+        )}
       </View>
 
       {/* 输入区 */}

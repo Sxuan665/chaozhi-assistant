@@ -196,7 +196,8 @@ export const BONE_REFERENCES: BoneReference[] = [
 ]
 
 export const BONE_MODEL_NOTE =
-  '模型说明：各骨长随孕周呈右偏分布，采用对数正态模型；中位数取 Chitty & Altman（2002）各国人群参考值（国内共识转引），股骨长取 Hadlock 经典公式；变异系数随孕周由 12% 线性递减至 7%，百分位数值 = 中位数 × exp(z × CV)，Z-score = ln(实测值 / 中位数) / CV。'
+  '模型说明：各骨长随孕周呈右偏分布，采用对数正态模型；中位数取 Chitty & Altman（2002）各国人群参考值（国内共识转引），股骨长取 Hadlock 经典公式；变异系数随孕周由 12% 线性递减至 7%，百分位数值 = 中位数 × exp(z × CV)，Z-score = ln(实测值 / 中位数) / CV。' +
+  '口径提示：本页股骨长中位数采用 Hadlock 经典公式值，与「胎儿生长曲线」页所用的 NICHD / 中国实测队列 FL 百分位表存在约 3%~5% 的人群体质差异（如 40 周：本页 76 mm，生长曲线页 72.1~72.4 mm）；两者均为文献值，各自标准内的百分位判读不受影响，跨页比较同一数值时需留意口径差异。'
 
 /** 某孕周的变异系数 */
 export function boneCv(ga: number): number {

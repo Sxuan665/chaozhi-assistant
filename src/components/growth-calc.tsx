@@ -20,7 +20,7 @@ import {
   type GrowthMetric,
   type GrowthRecord,
   efwBasisLabel,
-  estimateFetalWeight,
+  estimateFetalWeightDetailed,
   getGrowthCurve,
   percentileOf,
   zScoreOf,
@@ -81,18 +81,26 @@ export function GrowthCalc() {
   // 孕周统一使用「周」（可含小数），与曲线表、图表横轴保持一致
   const ga = toNumber(weeks) + toNumber(days) / 7
 
-  // 自动估算体重：按所选标准对应的 Hadlock 公式换算，保证与该标准百分位表同源
+  /**
+   * 体重换算：优先使用所选标准对应的基准方程；
+   * 若测量项不足以满足基准方程，则退到测量项最全的可用方程，并记录实际所用方程。
+   */
+  const efwEstimate = React.useMemo(() => {
+    const input = {
+      bpd: toNumber(values.bpd),
+      hc: toNumber(values.hc),
+      ac: toNumber(values.ac),
+      fl: toNumber(values.fl)
+    }
+    return estimateFetalWeightDetailed(input, curve.efwBasis)
+  }, [values.bpd, values.hc, values.ac, values.fl, curve.efwBasis])
+
+  // 自动估算体重，保证与该标准百分位表同源
   React.useEffect(() => {
     if (efwMode !== 'auto') return
-    const bpd = toNumber(values.bpd)
-    const hc = toNumber(values.hc)
-    const ac = toNumber(values.ac)
-    const fl = toNumber(values.fl)
-    const input = { bpd, hc, ac, fl }
-    const efw = estimateFetalWeight(input, curve.efwBasis) ?? estimateFetalWeight(input)
-    const text = efw ? String(efw) : ''
+    const text = efwEstimate ? String(efwEstimate.grams) : ''
     setValues((prev) => (prev.efw === text ? prev : { ...prev, efw: text }))
-  }, [values.bpd, values.hc, values.ac, values.fl, efwMode, curve.efwBasis])
+  }, [efwEstimate, efwMode])
 
   const setValue = (key: GrowthMetric, raw: string) => {
     setValues((prev) => ({ ...prev, [key]: raw }))
@@ -181,8 +189,14 @@ export function GrowthCalc() {
           </Text>
         </View>
         <Text className="block text-xs text-amber-700 mt-1">
-          体重按「{efwBasisLabel(curve.efwBasis)}」换算，与本标准百分位表同源
+          体重按「{efwBasisLabel(efwEstimate?.basis ?? curve.efwBasis)}」换算，与本标准百分位表同源
         </Text>
+        {efwEstimate && efwEstimate.basis !== curve.efwBasis && (
+          <Text className="block text-xs text-amber-600 mt-1">
+            当前测量项不足以使用本标准基准公式（{efwBasisLabel(curve.efwBasis)}），已按「
+            {efwBasisLabel(efwEstimate.basis)}」换算
+          </Text>
+        )}
       </View>
 
       {/* 输入区 */}

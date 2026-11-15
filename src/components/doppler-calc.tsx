@@ -32,6 +32,13 @@ const JUDGE_STYLE = {
   alert: { box: 'bg-red-50', text: 'text-red-700', label: '异常' }
 } as const
 
+/** 孕周（单位：周，可含小数）显示为「32周+3天」 */
+function formatGa(ga: number): string {
+  const w = Math.floor(ga)
+  const d = Math.round((ga - w) * 7)
+  return d > 0 ? `${w}周+${d}天` : `${w}周`
+}
+
 export function DopplerCalc() {
   const [weeks, setWeeks] = React.useState('')
   const [days, setDays] = React.useState('')
@@ -39,11 +46,13 @@ export function DopplerCalc() {
   /** metricKey -> paramKey -> 输入值 */
   const [inputs, setInputs] = React.useState<Record<string, Record<string, string>>>({})
 
+  /** 孕周（单位：周，含小数），与多普勒曲线的横轴及参考值保持一致 */
   const ga = React.useMemo(() => {
     const w = Number(weeks)
     const d = Number(days)
     if (!Number.isFinite(w) || w <= 0) return null
-    return w * 7 + (Number.isFinite(d) && d > 0 ? d : 0)
+    const value = w + (Number.isFinite(d) && d > 0 ? d : 0) / 7
+    return value >= GA_MIN && value <= GA_MAX ? value : null
   }, [weeks, days])
 
   const setInput = (metric: string, param: string, value: string) => {
@@ -134,7 +143,7 @@ export function DopplerCalc() {
           </View>
           <Text className="block text-xs text-gray-400 ml-2">天</Text>
           {ga ? (
-            <Text className="block text-xs text-teal-600 ml-auto">{ga} 天</Text>
+            <Text className="block text-xs text-teal-600 ml-auto">{formatGa(ga)}</Text>
           ) : (
             <Text className="block text-xs text-gray-400 ml-auto">请输入孕周</Text>
           )}
@@ -144,6 +153,11 @@ export function DopplerCalc() {
             </Button>
           </View>
         </View>
+        {weeks !== '' && ga === null && (
+          <Text className="block text-xs text-red-500 mt-2">
+            孕周需在 {GA_MIN} ~ {GA_MAX} 周之间
+          </Text>
+        )}
       </Card>
 
       {/* 指标切换 */}

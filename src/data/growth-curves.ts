@@ -197,6 +197,28 @@ export function estimateFetalWeight(
   return estimateFetalWeightCm(toCm(input), basis)
 }
 
+export interface EfwEstimate {
+  /** 估算体重（克） */
+  grams: number
+  /** 实际用于换算的方程 */
+  basis: EfwBasis
+}
+
+/**
+ * 按指定标准对应的基准方程换算体重。
+ * 若测量项不足以满足该基准方程，则退到测量项最全的可用方程，
+ * 并返回实际使用的方程，便于页面如实标注换算口径。
+ */
+export function estimateFetalWeightDetailed(
+  input: FetalWeightInput,
+  preferredBasis?: EfwBasis
+): EfwEstimate | null {
+  const m = toCm(input)
+  const key = resolveEfwBasisCm(m, preferredBasis) ?? resolveEfwBasisCm(m)
+  if (!key) return null
+  return { grams: Math.round(EFW_FORMULAS[key].compute(m)), basis: key }
+}
+
 /* ------------------------------------------------------------------ *
  * 二、曲线标准
  * ------------------------------------------------------------------ */

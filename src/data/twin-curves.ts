@@ -21,8 +21,9 @@ import {
 import {
   EFW_FORMULAS,
   GROWTH_CURVE_STANDARDS,
-  estimateFetalWeight,
+  estimateFetalWeightDetailed,
   type EfwBasis,
+  type EfwEstimate,
   type FetalWeightInput,
   type GrowthCurveStandard,
 } from './growth-curves'
@@ -122,11 +123,11 @@ export function getTwinCurve(key: string): TwinCurveStandard {
  * 入参测量值单位为 mm（与页面输入一致），默认使用原文所用的四参数 Hadlock 公式；
  * 当 BPD 或 HC 缺失时自动退化为可用参数更少的方程。
  */
-export function estimateTwinFetalWeight(
+export function estimateTwinFetalWeightDetailed(
   input: FetalWeightInput,
   basis: EfwBasis = 'bpd_hc_ac_fl'
-): number | null {
-  return estimateFetalWeight(input, basis) ?? estimateFetalWeight(input)
+): EfwEstimate | null {
+  return estimateFetalWeightDetailed(input, basis)
 }
 
 /** 双胎体重公式说明（用于页面提示） */
