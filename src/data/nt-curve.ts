@@ -2,7 +2,8 @@
  * NT（颈项透明层）参考数据
  *
  * 数据来源：
- * 1. FMF / Spencer-Borello NT chart（国际通用参考）
+ * 1. FMF NT chart（Wright D, et al. Ultrasound Obstet Gynecol. 2008;31(3):376-383，
+ *    基于 96 127 例大样本的 NT 混合模型）
  *    - CRL 45 mm：中位 NT 1.2 mm，P95 2.1 mm
  *    - CRL 84 mm：中位 NT 1.9 mm，P95 2.7 mm
  *    - P99 基本不随 CRL 变化，约 3.5 mm
@@ -88,10 +89,10 @@ export const NT_CURVE_STANDARDS: NtCurveStandard[] = [
     key: 'fmf',
     name: 'FMF（国际通用）',
     shortName: 'FMF',
-    desc: 'CRL 45-84 mm，国际通用参考',
+    desc: 'CRL 45-84 mm，混合模型参考',
     reference:
-      'Spencer BE, Borello J. Fetal neck skin thickness in the first trimester: sonographic screening. BMJ. 1992;304(6831):867-869. / Nicolaides KH. The 11-13 weeks scan. Ultrasound Obstet Gynecol. 2003;41(2):102-114.',
-    note: 'P99 采用文献报道值 3.5 mm；P5 由对数正态模型推算。',
+      'Wright D, Kagan KO, Molina FS, Gazzoni A, Nicolaides KH. A mixture model of nuchal translucency thickness in screening for chromosomal defects. Ultrasound Obstet Gynecol. 2008;31(3):376-383.',
+    note: '基于混合模型大样本数据（n = 96 127）；P99 采用文献报道值 3.5 mm，P5 由对数正态模型推算。',
     points: buildFmfPoints(),
   },
   {
