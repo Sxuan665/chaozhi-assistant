@@ -86,7 +86,7 @@ export function NtCalc() {
       {/* 输入区 */}
       <Card className="p-4">
         <View className="flex flex-row items-center gap-2 mb-3">
-          <Text className="block text-sm text-gray-700 flex-1">头臀径(CRL)测量值：</Text>
+          <Text className="block text-sm text-gray-700 w-36 shrink-0">头臀径(CRL)测量值：</Text>
           <View className="w-24">
             <Input
               type="digit"
@@ -102,7 +102,7 @@ export function NtCalc() {
           </Button>
         </View>
         <View className="flex flex-row items-center gap-2">
-          <Text className="block text-sm text-gray-700 flex-1">NT测量值：</Text>
+          <Text className="block text-sm text-gray-700 w-36 shrink-0">NT测量值：</Text>
           <View className="w-24">
             <Input
               type="digit"
