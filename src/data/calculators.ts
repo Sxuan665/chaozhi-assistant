@@ -1,5 +1,11 @@
 import Taro from '@tarojs/taro'
 
+import {
+  efwBasisLabel,
+  estimateFetalWeightCm,
+  resolveEfwBasisCm,
+} from '@/data/growth-curves'
+
 /**
  * ============================================================================
  * 超智助手 · 医算公式库（数据驱动的计算配置）
@@ -131,38 +137,71 @@ export const CALCULATORS: CalculatorDef[] = [
       { key: 'ac', label: '腹围（AC）（必填）', unit: 'cm', placeholder: '如 33.5', step: '0.1', min: '0', required: true },
       { key: 'fl', label: '股骨长（FL）（必填）', unit: 'cm', placeholder: '如 7.0', step: '0.1', min: '0', required: true },
     ],
-    formula: 'Hadlock 公式（1985）：\n全参数(4参数)：Log₁₀EFW = 1.3596 + 0.00061·BPD·HC + 0.0424·AC + 0.174·FL + 0.00061·BPD·AC − 0.00386·AC·FL\n仅腹围+股骨长：Log₁₀EFW = 1.304 + 0.05281·AC + 0.1938·FL − 0.004·AC·FL\n结果单位：kg',
+    formula:
+      'Hadlock 回归方程（1985，输入单位 cm）：\n' +
+      '四参数：Log₁₀EFW = 1.3596 − 0.00386·AC·FL + 0.0064·HC + 0.00061·BPD·AC + 0.0424·AC + 0.174·FL\n' +
+      'BPD+AC+FL：Log₁₀EFW = 1.335 − 0.0034·AC·FL + 0.0316·BPD + 0.0457·AC + 0.1623·FL\n' +
+      'HC+AC+FL：Log₁₀EFW = 1.325 − 0.00326·AC·FL + 0.0107·HC + 0.0438·AC + 0.158·FL\n' +
+      'AC+FL：Log₁₀EFW = 1.304 + 0.05281·AC + 0.1938·FL − 0.004·AC·FL\n' +
+      '结果单位：g（Hadlock 方程输出即为克，无需换算）',
+    notice:
+      '按可获得的测量项自动选方程：四参数（BPD+HC+AC+FL）> BPD+AC+FL > HC+AC+FL > AC+FL；' +
+      '原始文献平均误差约 7–8%。',
     calc: (v) => {
-      const ac = num(v.ac)
-      const fl = num(v.fl)
-      if (!(ac > 0) || !(fl > 0)) {
+      const input = { bpd: num(v.bpd), hc: num(v.hc), ac: num(v.ac), fl: num(v.fl) }
+      const basis = resolveEfwBasisCm(input)
+      if (!basis) {
         return [{ label: '计算', value: '请填写腹围与股骨长', unit: '', flag: 'warn' }]
       }
-      const hasFull = pick(v, 'bpd', 'hc', 'ac', 'fl').length === 4
-      const bpd = num(v.bpd)
-      const hc = num(v.hc)
-      let logW: number
-      if (hasFull) {
-        logW =
-          1.3596 +
-          0.00061 * bpd * hc +
-          0.0424 * ac +
-          0.174 * fl +
-          0.00061 * bpd * ac -
-          0.00386 * ac * fl
-      } else {
-        logW = 1.304 + 0.05281 * ac + 0.1938 * fl - 0.004 * ac * fl
-      }
-      const weightKg = Math.pow(10, logW)
-      const weightG = weightKg * 1000
+      const weightG = estimateFetalWeightCm(input, basis) || 0
       const flag = weightG <= 0 ? 'warn' : rangeFlag(weightG, 2500, 4000)
       return [
         {
-          label: hasFull ? '胎儿体重 EFW (4参数)' : '胎儿体重 EFW (腹围+股骨长)',
+          label: `胎儿体重 EFW（${efwBasisLabel(basis)}）`,
           value: fmt(weightG, 0),
           unit: 'g',
           ref: '正常足月约 2500–4000 g',
           flag: flag as any,
+        },
+      ]
+    },
+  },
+  {
+    id: 'fetal-weight-ig21',
+    category: 'obstetrics',
+    subCategory: 'ob_growth',
+    name: '胎儿体重估算 (IG-21st 新公式)',
+    desc: 'INTERGROWTH-21st 团队 2017 年提出的新公式，仅需腹围与头围，适用于未测 BPD/FL 时。',
+    params: [
+      { key: 'ac', label: '腹围（AC）（必填）', unit: 'cm', placeholder: '如 33.5', step: '0.1', min: '0', required: true },
+      { key: 'hc', label: '头围（HC）（必填）', unit: 'cm', placeholder: '如 33.0', step: '0.1', min: '0', required: true },
+    ],
+    formula:
+      'Stirnemann 2017（UOG 49:478-486）：\n' +
+      'ln(EFW/g) = 5.084820 − 54.06633·(AC/100)³ − 95.80076·(AC/100)³·ln(AC/100) + 3.136370·(HC/100)',
+    notice:
+      '该公式在 INTERGROWTH-21st 人群中建立并验证：40 周第 3/50/97 百分位约 2554 / 3338 / 4121 g。',
+    calc: (v) => {
+      const ac = num(v.ac)
+      const hc = num(v.hc)
+      if (!(ac > 0) || !(hc > 0)) {
+        return [{ label: '计算', value: '请填写腹围与头围', unit: '', flag: 'warn' }]
+      }
+      const x = ac / 100
+      const logEfw =
+        5.08482 -
+        54.06633 * Math.pow(x, 3) -
+        95.80076 * Math.pow(x, 3) * Math.log(x) +
+        3.13637 * (hc / 100)
+      const weightG = Math.exp(logEfw)
+      const flag = rangeFlag(weightG, 2500, 4000)
+      return [
+        {
+          label: '胎儿体重 EFW（IG-21st 新公式）',
+          value: fmt(weightG, 0),
+          unit: 'g',
+          ref: '正常足月约 2500–4000 g',
+          flag,
         },
       ]
     },
@@ -184,8 +223,6 @@ export const CALCULATORS: CalculatorDef[] = [
       const y = num(v.lmpY)
       const m = num(v.lmpM)
       const d = num(v.lmpD)
-      const n = parseInt(v[['lmpY', 'lmpM', 'lmpD'].find((k) => v[k] === '') || ''], 10)
-      void n
       // 校验输入
       const dayOfMonth = new Date(y, m, 0).getDate()
       if (!(y >= 2000 && y <= 2100) || m < 1 || m > 12 || d < 1 || d > dayOfMonth) {
@@ -222,7 +259,8 @@ export const CALCULATORS: CalculatorDef[] = [
       { key: 'q4', label: '左下象限深度', unit: 'cm', placeholder: '如 4.5', step: '0.1', min: '0', required: true },
     ],
     formula: '羊水指数（AFI）= Q1 + Q2 + Q3 + Q4（四象限最大羊水深度之和）',
-    notice: 'AFI 受孕周影响；本表采用成人常用参考区间（5–24 cm）。',
+    notice:
+      'AFI 随孕周变化明显，5–24 cm 仅为成人常用粗略参考区间；判断羊水过少/过多应结合孕周参考表。',
     calc: (v) => {
       const values = ['q1', 'q2', 'q3', 'q4'].map((k) => num(v[k]))
       if (values.some((x) => !(x >= 0))) {

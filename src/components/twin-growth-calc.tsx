@@ -34,7 +34,7 @@ import {
   getTwinCurve,
 } from '@/data/twin-curves'
 
-const STORAGE_KEY = 'super_uz_twin_growth_records'
+const STORAGE_KEY = 'super_uz_twin_growth_records_v2'
 
 /** 双胎曲线孕周范围 */
 const GA_MIN = 16
@@ -72,6 +72,13 @@ function toNumber(raw: string): number {
   return Number.isNaN(n) ? 0 : n
 }
 
+/** 孕周（单位：周，可含小数）显示为「32周+3天」 */
+function formatGa(ga: number): string {
+  const w = Math.floor(ga)
+  const d = Math.round((ga - w) * 7)
+  return d > 0 ? `${w}周+${d}天` : `${w}周`
+}
+
 export function TwinGrowthCalc() {
   const [weeks, setWeeks] = React.useState('')
   const [days, setDays] = React.useState('')
@@ -97,7 +104,8 @@ export function TwinGrowthCalc() {
     }
   }, [])
 
-  const ga = toNumber(weeks) * 7 + toNumber(days)
+  // 孕周统一使用「周」（可含小数），与曲线表、图表横轴保持一致
+  const ga = toNumber(weeks) + toNumber(days) / 7
 
   // 填写腹围与股骨长后自动估算两个胎儿的体重（双胎校正公式）
   React.useEffect(() => {
@@ -114,7 +122,7 @@ export function TwinGrowthCalc() {
             ac: toNumber(next[f].ac),
             fl: toNumber(next[f].fl)
           },
-          ga
+          curve.efwBasis
         )
         const text = efw ? String(efw) : ''
         if (text !== next[f].efw) {
@@ -124,7 +132,7 @@ export function TwinGrowthCalc() {
       })
       return changed ? next : prev
     })
-  }, [values, ga, efwMode])
+  }, [values, efwMode, curve.efwBasis])
 
   const setValue = (f: Fetus, key: GrowthMetric, raw: string) => {
     setValues((prev) => ({ ...prev, [f]: { ...prev[f], [key]: raw } }))
@@ -359,7 +367,7 @@ export function TwinGrowthCalc() {
             <Text className="block text-xs text-gray-400 py-3">暂无记录，点击上方按钮记录</Text>
           ) : (
             records.map((record, index) => {
-              const gaText = `${Math.floor(record.ga / 7)}+${record.ga % 7}`
+              const gaText = formatGa(record.ga)
               return (
                 <View key={record.id} className="flex flex-col">
                   {([1, 2] as Fetus[]).map((f) => {
@@ -465,7 +473,7 @@ export function TwinGrowthCalc() {
               return (
                 <View key={record.id} className="flex flex-row items-center">
                   <Text className={`${cellWidth} ${cellText} border-b border-gray-100`}>
-                    {Math.floor(record.ga / 7)}+{record.ga % 7}
+                    {formatGa(record.ga)}
                   </Text>
                   <View className="w-4 flex flex-row items-center justify-center border-b border-gray-100">
                     <View

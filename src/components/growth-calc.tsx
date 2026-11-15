@@ -19,13 +19,14 @@ import {
   GROWTH_METRICS,
   type GrowthMetric,
   type GrowthRecord,
+  efwBasisLabel,
   estimateFetalWeight,
   getGrowthCurve,
   percentileOf,
   zScoreOf,
 } from '@/data/growth-curves'
 
-const STORAGE_KEY = 'super_uz_growth_records'
+const STORAGE_KEY = 'super_uz_growth_records_v2'
 
 type DisplayMode = 'percentile' | 'zscore'
 
@@ -44,6 +45,13 @@ function toNumber(raw: string): number {
   return Number.isNaN(n) ? 0 : n
 }
 
+/** 孕周（单位：周，可含小数）显示为「32周+3天」 */
+function formatGa(ga: number): string {
+  const w = Math.floor(ga)
+  const d = Math.round((ga - w) * 7)
+  return d > 0 ? `${w}周+${d}天` : `${w}周`
+}
+
 export function GrowthCalc() {
   const [curveKey, setCurveKey] = React.useState('nichd')
   const [display, setDisplay] = React.useState<DisplayMode>('percentile')
@@ -55,6 +63,8 @@ export function GrowthCalc() {
   const [chartCurveKey, setChartCurveKey] = React.useState('nichd')
   const [pickerOpen, setPickerOpen] = React.useState(false)
   const [hint, setHint] = React.useState('')
+  /** 体重录入方式：none 未录入；auto 按所选标准公式自动估算；manual 手工录入 */
+  const [efwMode, setEfwMode] = React.useState<'none' | 'auto' | 'manual'>('none')
 
   const curve = getGrowthCurve(curveKey)
   const chartCurve = getGrowthCurve(chartCurveKey)
@@ -68,23 +78,31 @@ export function GrowthCalc() {
     }
   }, [])
 
-  const ga = toNumber(weeks) * 7 + toNumber(days)
+  // 孕周统一使用「周」（可含小数），与曲线表、图表横轴保持一致
+  const ga = toNumber(weeks) + toNumber(days) / 7
 
-  // 填写腹围与股骨长后自动估算胎儿体重
+  // 自动估算体重：按所选标准对应的 Hadlock 公式换算，保证与该标准百分位表同源
   React.useEffect(() => {
-    if (values.efw) return
+    if (efwMode !== 'auto') return
     const bpd = toNumber(values.bpd)
     const hc = toNumber(values.hc)
     const ac = toNumber(values.ac)
     const fl = toNumber(values.fl)
-    const efw = estimateFetalWeight({ bpd, hc, ac, fl })
-    if (efw) {
-      setValues((prev) => ({ ...prev, efw: String(efw) }))
-    }
-  }, [values.bpd, values.hc, values.ac, values.fl, values.efw])
+    const input = { bpd, hc, ac, fl }
+    const efw = estimateFetalWeight(input, curve.efwBasis) ?? estimateFetalWeight(input)
+    const text = efw ? String(efw) : ''
+    setValues((prev) => (prev.efw === text ? prev : { ...prev, efw: text }))
+  }, [values.bpd, values.hc, values.ac, values.fl, efwMode, curve.efwBasis])
 
   const setValue = (key: GrowthMetric, raw: string) => {
     setValues((prev) => ({ ...prev, [key]: raw }))
+    if (key === 'efw') {
+      // 手工录入的体重不再被自动估算覆盖
+      setEfwMode(raw.trim() ? 'manual' : 'none')
+      return
+    }
+    // 测量值变化时开启自动估算（已手工录入体重则保持不变）
+    setEfwMode((prev) => (prev === 'none' ? 'auto' : prev))
   }
 
   const persist = (list: GrowthRecord[]) => {
@@ -128,6 +146,7 @@ export function GrowthCalc() {
     setWeeks('')
     setDays('')
     setValues(EMPTY_VALUES)
+    setEfwMode('none')
     persist([])
     showHint('已清空输入与测量记录')
   }
@@ -161,6 +180,9 @@ export function GrowthCalc() {
             点击切换
           </Text>
         </View>
+        <Text className="block text-xs text-amber-700 mt-1">
+          体重按「{efwBasisLabel(curve.efwBasis)}」换算，与本标准百分位表同源
+        </Text>
       </View>
 
       {/* 输入区 */}
@@ -281,7 +303,7 @@ export function GrowthCalc() {
             records.map((record, index) => (
               <View key={record.id} className="flex flex-row">
                 <Text className={`${columnWidth} ${cellText} border-b border-gray-100`}>
-                  {record.ga.toFixed(1)}
+                  {formatGa(record.ga)}
                 </Text>
                 {GROWTH_METRICS.map((metric) => (
                   <Text
