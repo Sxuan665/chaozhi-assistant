@@ -69,15 +69,6 @@ export function UtaPiCalc() {
     <View className="flex flex-col gap-3">
       {/* 输入区 */}
       <Card className="p-4">
-        <View className="flex flex-row items-center justify-between mb-3">
-          <Text className="block text-sm font-semibold text-teal-700 flex-1">
-            子宫动脉搏动指数（UtA PI）
-          </Text>
-          <Button variant="ghost" size="icon" onClick={handleClear}>
-            <Trash2 size={18} color="#dc2626" />
-          </Button>
-        </View>
-
         <View className="flex flex-row items-center gap-2 mb-3">
           <Text className="block text-sm text-gray-700 w-24 shrink-0">测量孕周：</Text>
           <View className="w-16">
@@ -114,6 +105,10 @@ export function UtaPiCalc() {
             />
           </View>
           <Text className="block text-xs text-gray-400 w-8 shrink-0">PI</Text>
+          <View className="flex-1" />
+          <Button variant="ghost" size="icon" onClick={handleClear}>
+            <Trash2 size={18} color="#dc2626" />
+          </Button>
         </View>
 
         {gaWeek !== '' && !hasGa && (
