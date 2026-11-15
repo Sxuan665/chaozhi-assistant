@@ -310,6 +310,14 @@ export const SUBCALC_CONFIGS: Record<string, SubCalcConfig> = {
     desc: '股骨长、肱骨长等胎儿骨长测量与孕周百分位评估',
     modes: []
   },
+  // 羊水评估使用专用页面渲染（AmnioticFluidCalc），此处仅做路由注册
+  ob_amniotic: {
+    categoryKey: 'obstetrics',
+    subCategoryKey: 'ob_amniotic',
+    name: '羊水评估',
+    desc: '最大羊水深度、羊水指数的孕周百分位参考与羊水量判读',
+    modes: []
+  },
 }
 
 // 获取子分类配置

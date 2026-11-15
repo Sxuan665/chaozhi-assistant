@@ -13,6 +13,7 @@ import { TwinGrowthCalc } from '@/components/twin-growth-calc'
 import { NtCalc } from '@/components/nt-calc'
 import { UtaPiCalc } from '@/components/uta-pi-calc'
 import { BoneGrowthCalc } from '@/components/bone-growth-calc'
+import { AmnioticFluidCalc } from '@/components/amniotic-fluid-calc'
 import { getSubCalcConfig } from '@/data/subcalc-modes'
 import { GROWTH_CURVE_STANDARDS } from '@/data/growth-curves'
 import './index.css'
@@ -34,6 +35,7 @@ const SubCalcPage = () => {
   const isNtPage = subCategoryKey === 'ob_nt'
   const isUtaPiPage = subCategoryKey === 'ob_utapi'
   const isBonePage = subCategoryKey === 'ob_bone'
+  const isAmnioticPage = subCategoryKey === 'ob_amniotic'
 
   if (!config) {
     return (
@@ -106,6 +108,8 @@ const SubCalcPage = () => {
           <UtaPiCalc />
         ) : isBonePage ? (
           <BoneGrowthCalc />
+        ) : isAmnioticPage ? (
+          <AmnioticFluidCalc />
         ) : (
           <>
         {/* Tabs 切换计算模式 */}
