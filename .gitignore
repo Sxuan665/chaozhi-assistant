@@ -49,3 +49,5 @@ pnpm-debug.log*
 node-compile-cache/
 /logs
 .codegraph/
+key/
+chaozhi-assistant-src.tar.gz
